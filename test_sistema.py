@@ -1,0 +1,153 @@
+import json
+from pathlib import Path
+import tempfile
+import threading
+import unittest
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+from activo import CANALES, generar, validar
+from archivo import Conflicto, conexion, copiar, estado, ingerir, iniciar, registrar
+from diagnostico import evaluar, resumir
+from maqueta import escena
+from puerta import RESULTADO, evaluar as evaluar_puerta, serie_real
+from servidor import servicio
+
+
+class Laboratorio(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.ruta = Path(temp.name)/"asc.sqlite"
+        iniciar(self.ruta)
+        self.lote = generar(900)
+
+    def test_cadencias(self):
+        for k, cfg in CANALES.items():
+            self.assertEqual(sum(k in d for _, d in self.lote["muestras"]), 900//cfg[3])
+        self.assertEqual(set(resumir(self.lote)["cobertura"].values()), {1})
+
+    def test_recorrido(self):
+        p = [d["cabina.posicion"][0] for _,d in self.lote["muestras"] if "cabina.posicion" in d]
+        self.assertEqual((min(p),max(p)), (0,15))
+
+    def test_contrato(self):
+        for dato in [dict(self.lote,inicio=1),dict(self.lote,activo="ASC-02"),
+                     dict(self.lote,muestras=[[0,{}],[0,{}]]),dict(self.lote,muestras=[[0,{"motor.corriente":[float("nan"),1]}]])]:
+            with self.assertRaises(ValueError):
+                validar(dato)
+
+    def test_persistencia(self):
+        ingerir(self.ruta,self.lote)
+        with conexion(self.ruta) as db:
+            row=db.execute("SELECT crudo,informe FROM lotes").fetchone()
+        self.assertEqual(json.loads(row[0]),self.lote)
+        self.assertEqual(json.loads(row[1]),resumir(self.lote))
+
+    def test_reintento(self):
+        self.assertTrue(ingerir(self.ruta,self.lote))
+        self.assertFalse(ingerir(self.ruta,self.lote))
+        self.assertEqual(len(estado(self.ruta,8)["ventanas"]),1)
+
+    def test_conflicto(self):
+        ingerir(self.ruta,self.lote)
+        with self.assertRaises(Conflicto):
+            ingerir(self.ruta,generar(900,"corte"))
+
+    def test_calidad(self):
+        self.lote["muestras"][0][1]["motor.vibracion"]=[50,1]
+        self.lote["muestras"][1][1]["motor.vibracion"]=[2,0]
+        self.assertAlmostEqual(resumir(self.lote)["cobertura"]["motor.vibracion"],898/900)
+
+    def test_corte(self):
+        self.assertFalse(resumir(generar(900,"corte"))["escenarios"])
+        self.lote["muestras"]=self.lote["muestras"][46:]
+        self.assertFalse(resumir(self.lote)["escenarios"])
+
+    def test_reloj(self):
+        ingerir(self.ruta,self.lote)
+        t=estado(self.ruta,8)["recibido"]
+        self.assertEqual(estado(self.ruta,8,t+16)["enlace"],"sin enlace")
+        self.assertEqual(estado(self.ruta,8,t+15)["enlace"],"en línea")
+
+    def test_riesgo(self):
+        m=evaluar()
+        self.assertLess(m["brier"],m["brier_constante"])
+        self.assertEqual(m["tp"]+m["tn"]+m["fp"]+m["fn"],2000)
+
+    def test_plazos(self):
+        for modo,horas in [("normal",168),("desgaste",4)]:
+            s=resumir(generar(900,modo))["escenarios"]["base"]
+            self.assertTrue(0<=s["riesgo"]<=1)
+            self.assertEqual(s["horas"],horas)
+
+    def test_escenarios(self):
+        s=resumir(self.lote)["escenarios"]
+        for caso,variable,factor in [("vibracion","vibracion",1.15),("trafico","ciclos",1.30)]:
+            esperado=s["base"]["entradas"].copy()
+            esperado[variable]*=factor
+            self.assertEqual(esperado,s[caso]["entradas"])
+
+    def test_maqueta(self):
+        m=json.loads(Path(__file__).with_name("maqueta.gltf").read_text())
+        self.assertEqual(m,escena())
+        etiquetas=[t for n in m["nodes"] for t in n.get("extras",{}).get("tags",[])]
+        self.assertCountEqual(etiquetas,CANALES.keys())
+
+    def test_roles(self):
+        http=servicio("127.0.0.1",0,self.ruta,8,"gateway","tecnico")
+        th=threading.Thread(target=http.serve_forever)
+        th.start()
+        self.addCleanup(http.server_close)
+        self.addCleanup(th.join)
+        self.addCleanup(http.shutdown)
+        url="http://127.0.0.1:"+str(http.server_port)
+        def post(path, body, clave):
+            req=Request(url+path,json.dumps(body).encode(),headers={"Authorization":"Bearer "+clave})
+            with urlopen(req,timeout=5) as r:
+                return r.status
+        self.assertEqual(post("/api/lotes",self.lote,"gateway"),201)
+        with self.assertRaises(HTTPError) as err:
+            post("/api/ordenes",{"inicio":900,"texto":"Inspección"},"gateway")
+        self.assertEqual(err.exception.code,403)
+        self.assertEqual(post("/api/ordenes",{"inicio":900,"texto":"Inspección"},"tecnico"),201)
+        self.assertEqual(post("/api/cierres",{"inicio":900,"texto":"Inspección completada"},"tecnico"),201)
+        with urlopen(url+"/api/estado") as r:
+            self.assertEqual(json.load(r)["ordenes"][0]["hallazgo"],"Inspección completada")
+
+    def test_orden(self):
+        ingerir(self.ruta,self.lote)
+        registrar(self.ruta,900,"Revisar")
+        with self.assertRaises(Conflicto):
+            registrar(self.ruta,900,"Repetida")
+        ingerir(self.ruta,generar(1800,"corte"))
+        with self.assertRaises(ValueError):
+            registrar(self.ruta,1800,"Sin evidencia")
+
+    def test_cierre(self):
+        ingerir(self.ruta,self.lote)
+        registrar(self.ruta,900,"Revisar")
+        with self.assertRaises(ValueError):
+            registrar(self.ruta,900," ",True)
+        registrar(self.ruta,900,"Rodamiento inspeccionado",True)
+        self.assertIsNotNone(estado(self.ruta,8)["ordenes"][0]["cierre"])
+        with self.assertRaises(Conflicto):
+            registrar(self.ruta,900,"Otro",True)
+
+    def test_puerta(self):
+        serie=serie_real()
+        m=evaluar_puerta(serie)
+        guardado=json.loads(RESULTADO.read_text())
+        for k,v in m.items():
+            self.assertEqual(v,guardado[k])
+        self.assertEqual(m["pares_test"],len(serie)-m["corte"]-1)
+        self.assertGreater(m["rmse_db"],m["mae_db"])
+        self.assertGreater(m["mae_db"],m["mae_persistencia_db"])
+
+    def test_copia(self):
+        ingerir(self.ruta,self.lote)
+        registrar(self.ruta,900,"Revisar")
+        copia=self.ruta.with_name("backup.sqlite")
+        nueva=self.ruta.with_name("restaurada.sqlite")
+        copiar(self.ruta,copia)
+        copiar(copia,nueva)
+        self.assertEqual(estado(self.ruta,8),estado(nueva,8))

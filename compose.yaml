@@ -1,0 +1,23 @@
+services:
+  plataforma:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      ASC_INGESTA: ${ASC_INGESTA:-laboratorio-ingesta}
+      ASC_OPERADOR: ${ASC_OPERADOR:-laboratorio-operador}
+    volumes: ["historico:/app/var"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/salud', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  pasarela:
+    build: .
+    command: ["python","pasarela.py","--url","http://plataforma:8080"]
+    environment:
+      ASC_INGESTA: ${ASC_INGESTA:-laboratorio-ingesta}
+    depends_on:
+      plataforma:
+        condition: service_healthy
+volumes:
+  historico:
