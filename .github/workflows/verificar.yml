@@ -9,6 +9,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest -v
+      - run: python herramientas/probar_panel.py
       - run: docker compose up --build -d --wait
       - name: Comprobar adquisición, alarma, corte y recuperación
         run: python comprobar_despliegue.py
