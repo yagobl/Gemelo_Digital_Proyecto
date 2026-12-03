@@ -10,6 +10,15 @@ from activo import generar
 
 
 def ejecutar(url, token, periodo, inicio):
+    if inicio is None:
+        while True:
+            try:
+                with urlopen(url + "/api/estado", timeout=10) as r:
+                    ventanas = json.load(r)["ventanas"]
+                inicio = ventanas[0]["inicio"] + 900 if ventanas else int(time.time()) // 900 * 900
+                break
+            except (URLError, TimeoutError):
+                time.sleep(2)
     indice = 0
     while True:
         modo = ("normal", "desgaste", "corte", "normal")[indice % 4]
@@ -37,5 +46,5 @@ if __name__ == "__main__":
     p.add_argument("--periodo", type=float, default=8)
     p.add_argument("--inicio", type=int)
     args = p.parse_args()
-    inicio = args.inicio if args.inicio is not None else int(time.time()) // 900 * 900
+    inicio = args.inicio
     ejecutar(args.url.rstrip("/"), os.environ.get("ASC_INGESTA", "laboratorio-ingesta"), args.periodo, inicio)

@@ -26,6 +26,7 @@ function ver(){const v=datos?.ventanas.find(x=>x.inicio===seleccion)||datos?.ven
  const orden=datos.ordenes.find(o=>o.inicio===v.inicio);el('abrir').disabled=!base||!!orden;el('cerrar').disabled=!orden||!!orden.cierre;dibujar(v)}
 async function actualizar(){try{const r=await fetch('/api/estado');datos=await r.json();el('enlace').textContent='Pasarela · '+datos.enlace;
  const s=el('ventana');s.replaceChildren(new Option('Seguir en directo',''));for(const v of datos.ventanas)s.add(new Option(fecha(v.inicio),v.inicio));s.value=seleccion??'';ver()}catch{el('enlace').textContent='Plataforma sin conexión'}}
+el('nota').onfocus=()=>{if(seleccion===null && datos?.ventanas.length){seleccion=datos.ventanas[0].inicio;el('ventana').value=seleccion}};
 el('ventana').onchange=e=>{seleccion=e.target.value===''?null:Number(e.target.value);ver()};
 async function orden(ruta){const inicio=seleccion??datos?.ventanas[0]?.inicio;try{const r=await fetch('/api/'+ruta,{method:'POST',headers:{Authorization:'Bearer '+el('clave').value,'Content-Type':'application/json'},body:JSON.stringify({inicio,texto:el('nota').value})});const j=await r.json();el('mensaje').textContent=j.error||'Registro guardado';if(r.ok)el('nota').value='';await actualizar()}catch{el('mensaje').textContent='No se ha podido confirmar la operación'}}
 el('abrir').onclick=()=>orden('ordenes');el('cerrar').onclick=()=>orden('cierres');
