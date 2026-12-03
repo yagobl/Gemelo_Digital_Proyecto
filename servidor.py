@@ -1,12 +1,14 @@
 import argparse
+import csv
+import io
 import hmac
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
-from archivo import Conflicto, estado, ingerir, iniciar, registrar
+from archivo import Conflicto, estado, ingerir, iniciar, registrar, telemetria
 from puerta import RESULTADO, serie_real
 
 BASE = Path(__file__).resolve().parent
@@ -31,6 +33,23 @@ def servicio(host, puerto, ruta, periodo, ingesta, operador):
             path = urlsplit(self.path).path
             if path == "/api/estado":
                 self.enviar(200, estado(ruta, periodo))
+            elif path in ("/api/telemetria", "/api/exportar.csv"):
+                try:
+                    inicio = int(parse_qs(urlsplit(self.path).query)["inicio"][0])
+                    registro = telemetria(ruta, inicio)
+                except (KeyError, ValueError, OverflowError):
+                    return self.enviar(400, {"error": "Indique inicio en segundos UTC"})
+                if not registro:
+                    return self.enviar(404, {"error": "Ventana desconocida"})
+                if path == "/api/telemetria":
+                    return self.enviar(200, registro)
+                salida = io.StringIO(newline="")
+                writer = csv.writer(salida)
+                writer.writerow(("utc", "tag", "valor", "q"))
+                for segundo, canales in registro["lote"]["muestras"]:
+                    for tag, (valor, q) in canales.items():
+                        writer.writerow((inicio + segundo, tag, valor, q))
+                self.enviar(200, salida.getvalue().encode(), "text/csv")
             elif path == "/api/puerta":
                 informe = json.loads(RESULTADO.read_text())
                 serie = serie_real()

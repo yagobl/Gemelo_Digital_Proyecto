@@ -6,8 +6,23 @@
 <div class="grid"><div><section><h2>Diagnóstico de tracción</h2><div class="metric" id="prioridad">Esperando datos</div><p id="recomendacion"></p><table><thead><tr><th>Escenario</th><th>Riesgo simulado a 24 h</th><th>Revisión</th></tr></thead><tbody id="escenarios"></tbody></table></section>
 <section><h2>Orden de mantenimiento</h2><label>Credencial de operador <input type="password" id="clave" autocomplete="off"></label><label>Visita prevista UTC (opcional) <input type="datetime-local" id="prevista"></label><label>Decisión o hallazgo <input id="nota" maxlength="500"></label><button id="abrir">Abrir orden</button> <button id="cerrar">Registrar cierre</button><output id="mensaje" aria-live="polite"></output><div id="historico"></div></section></div>
 <div><section><h2>Activo y señales</h2><canvas id="activo" width="430" height="250" aria-label="Alzado del ascensor y posición al final de la ventana"></canvas><details><summary>Calidad por instrumento</summary><div id="calidad"></div></details><a href="/maqueta.gltf" download>Descargar maqueta glTF</a></section></div></div>
+<section><h2>Telemetría de la ventana</h2><label>Instrumento <select id="instrumento"></select></label><canvas id="senal" width="1020" height="185" aria-label="Valores adquiridos del instrumento en el cuarto de hora seleccionado"></canvas><small id="lectura"></small> · <a id="exportar" download="telemetria.csv">Descargar captura CSV</a></section>
 <section><h2>Vibración de la puerta · campaña de referencia</h2><p id="resultado"></p><canvas id="grafica" width="1020" height="175" aria-label="Serie temporal de vibración de puerta observada y predicha"></canvas><small>Verde oscuro: observación. Naranja: predicción a un minuto. Línea vertical: comienzo del tramo de prueba. Fuente: Axenie y Bortoli, 2020.</small></section></main>
 <script>
+const unidades={'motor.vibracion':'mm/s RMS','motor.temperatura':'°C','motor.corriente':'A','cabina.posicion':'m','puerta.ciclos':'ciclos'};
+let crudo,peticion=0,ultimoInicio;
+function trazar(){const c=el('senal').getContext('2d');c.clearRect(0,0,1020,185);
+ const tag=el('instrumento').value,serie=(crudo?.lote.muestras??[]).filter(f=>f[1][tag]&&f[1][tag][1]===1).map(f=>[f[0],f[1][tag][0]]);
+ if(!serie.length){el('lectura').textContent='Sin lecturas comunicadas como válidas';return}
+ const vals=serie.map(p=>p[1]),min=Math.min(...vals),max=Math.max(...vals),y=v=>145-118*(v-min)/(max-min||1);
+ c.fillStyle='#33564b';c.fillText(max.toFixed(2),5,27);c.fillText(min.toFixed(2),5,145);c.fillText('0 s',50,168);c.fillText('899 s',970,168);
+ c.strokeStyle='#cbdcd7';c.strokeRect(50,22,935,125);c.beginPath();c.strokeStyle='#11655a';
+ let previo=-100;for(const [t,v] of serie){const x=50+t*935/899;if(t-previo>(tag==='motor.vibracion'||tag==='motor.corriente'?1:5))c.moveTo(x,y(v));else c.lineTo(x,y(v));previo=t}c.stroke();
+ el('lectura').textContent=serie.length+' lecturas con Q=1 · última: '+vals.at(-1)+' '+unidades[tag]+' · SHA-256 '+crudo.huella.slice(0,12)}
+async function captura(inicio){if(inicio===ultimoInicio)return;ultimoInicio=inicio;const turno=++peticion;crudo=null;trazar();
+ el('exportar').href='/api/exportar.csv?inicio='+inicio;
+ try{const r=await fetch('/api/telemetria?inicio='+inicio);if(!r.ok)throw Error();const v=await r.json();if(turno===peticion){crudo=v;trazar()}}
+ catch{if(turno===peticion){ultimoInicio=undefined;el('lectura').textContent='Error de consulta de la captura'}}}
 const el=id=>document.getElementById(id), fecha=s=>new Date(s*1000).toISOString().slice(0,19).replace('T',' ');
 let datos,modelo,seleccion=null;
 function texto(tag,s){const e=document.createElement(tag);e.textContent=s;return e}
@@ -18,7 +33,7 @@ function dibujar(v){const c=el('activo').getContext('2d');c.clearRect(0,0,430,25
  if(movil&&pos==null)continue;const alto=h*11.7,cy=220-(y+(movil?pos:0))*11.7;c.fillStyle=n.name==='motor'?'#c06a30':n.name==='puerta'?'#57a89b':'#1c5752';c.fillRect(132+x*36-w*18,cy-alto/2,w*36,alto);
  if(n.extras.tags.length){c.fillStyle='#23433b';c.fillText(n.name+' · '+n.extras.serie,230,n.name==='motor'?22:n.name==='puerta'?135:105)}}
  c.fillText(pos==null?'Posición desconocida':pos.toFixed(2)+' m',230,178)}
-function ver(){const v=datos?.ventanas.find(x=>x.inicio===seleccion)||datos?.ventanas[0];if(!v)return;const base=v.escenarios.base;
+function ver(){const v=datos?.ventanas.find(x=>x.inicio===seleccion)||datos?.ventanas[0];if(!v)return;captura(v.inicio);const base=v.escenarios.base;
  el('prioridad').textContent=base?base.prioridad.toUpperCase():v.estado;el('recomendacion').textContent=base?'Revisar tracción antes de '+fecha(v.inicio+900+base.horas*3600)+' UTC (reloj simulado, '+base.horas+' h desde el fin de ventana).':'Comprobar el enlace y la instrumentación antes de programar una revisión.';
  el('escenarios').replaceChildren();for(const [k,e] of Object.entries(v.escenarios))fila(el('escenarios'),[{base:'Observado',vibracion:'Vibración +15 %',trafico:'Ciclos +30 %'}[k],(100*e.riesgo).toFixed(2)+' %',e.horas+' h']);
  el('calidad').replaceChildren();for(const [k,q] of Object.entries(v.cobertura))el('calidad').append(texto('p',k+' · '+(q*100).toFixed(1)+' % · ausentes: '+(v.calidad?.[k]?.ausentes??'—')+', rango: '+(v.calidad?.[k]?.fuera_rango??'—')+', Q mala: '+(v.calidad?.[k]?.fallo_q??'—')));
@@ -30,7 +45,7 @@ el('prevista').onfocus=el('nota').onfocus=()=>{if(seleccion===null && datos?.ven
 el('ventana').onchange=e=>{seleccion=e.target.value===''?null:Number(e.target.value);ver()};
 async function orden(ruta){const inicio=seleccion??datos?.ventanas[0]?.inicio;try{const r=await fetch('/api/'+ruta,{method:'POST',headers:{Authorization:'Bearer '+el('clave').value,'Content-Type':'application/json'},body:JSON.stringify({inicio,texto:el('nota').value,prevista:el('prevista').value?Date.parse(el('prevista').value+'Z')/1000:null})});const j=await r.json();el('mensaje').textContent=j.error||'Registro guardado';if(r.ok)el('nota').value='';await actualizar()}catch{el('mensaje').textContent='No se ha podido confirmar la operación'}}
 el('abrir').onclick=()=>orden('ordenes');el('cerrar').onclick=()=>orden('cierres');
-async function iniciar(){modelo=await(await fetch('/maqueta.gltf')).json();await actualizar();setInterval(actualizar,2000);
+async function iniciar(){for(const [tag,u] of Object.entries(unidades))el('instrumento').add(new Option(tag+' · '+u,tag));el('instrumento').onchange=trazar;modelo=await(await fetch('/maqueta.gltf')).json();await actualizar();setInterval(actualizar,2000);
  const d=await(await fetch('/api/puerta')).json(),m=d.informe;el('resultado').textContent=m.pares_test+' predicciones reservadas. Error absoluto medio: '+m.mae_db.toFixed(2)+' dB. Persistencia: '+m.mae_persistencia_db.toFixed(2)+' dB.';
  const c=el('grafica').getContext('2d'),n=d.observado.length,x=i=>45+955*i/(n-1),y=v=>145-1.25*v;
  c.fillStyle='#28413d';for(const v of [0,50,100])c.fillText(v+' dB',2,y(v));c.fillText('0 min',45,168);c.fillText((n-1)+' min',958,168);

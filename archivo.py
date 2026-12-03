@@ -68,6 +68,14 @@ def estado(ruta, periodo, ahora=None):
             "recibido": recibido, "enlace": "sin enlace" if recibido is None or ahora-recibido>=2*periodo else "en línea"}
 
 
+def telemetria(ruta, inicio):
+    with conexion(ruta) as db:
+        fila = db.execute("SELECT crudo,huella FROM lotes WHERE inicio=?", (inicio,)).fetchone()
+    if not fila:
+        return None
+    return {"huella": fila["huella"], "lote": json.loads(fila["crudo"])}
+
+
 def registrar(ruta, inicio, texto, cerrar=False, prevista=None):
     if type(inicio) is not int or not isinstance(texto, str) or not 1 <= len(texto.strip()) <= 500:
         raise ValueError("Indique ventana y texto de 1 a 500 caracteres")

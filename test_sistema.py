@@ -106,6 +106,12 @@ class Laboratorio(unittest.TestCase):
             with urlopen(req,timeout=5) as r:
                 return r.status
         self.assertEqual(post("/api/lotes",self.lote,"gateway"),201)
+        with urlopen(url+"/api/telemetria?inicio=900") as r:
+            self.assertEqual(json.load(r)["lote"],self.lote)
+        with urlopen(url+"/api/exportar.csv?inicio=900") as r:
+            lineas=r.read().decode().splitlines()
+            self.assertEqual(lineas[0],"utc,tag,valor,q")
+            self.assertEqual(len(lineas),2341)
         with self.assertRaises(HTTPError) as err:
             post("/api/ordenes",{"inicio":900,"texto":"Inspección"},"gateway")
         self.assertEqual(err.exception.code,403)
