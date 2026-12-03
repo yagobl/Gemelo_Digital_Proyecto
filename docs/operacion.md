@@ -1,0 +1,23 @@
+# Operación y sostenimiento
+## Arranque y parada
+Requisitos: Docker con Compose v2 en un host con puerto libre 8080. Desde la raíz ejecutar docker compose up --build -d --wait. Abrir http://127.0.0.1:8080 y esperar el primer lote. La secuencia repite normal, desgaste, corte y recuperación cada ocho segundos de pared. Detener con docker compose down. El volumen historico conserva las decisiones. Para ver incidencias usar docker compose logs --tail 40 plataforma pasarela.
+Alternativa de desarrollo: con Python 3.12 ejecutar python servidor.py en una terminal y python pasarela.py en otra. La biblioteca estándar cubre todo el servicio. Ctrl+C detiene cada proceso. La base local es var/asc.sqlite. Para iniciar otra práctica, usar --db con un nombre nuevo. El puerto puede cambiarse con --puerto en el servidor y --url en la pasarela.
+## Acceso y aislamiento
+La clave de operador de laboratorio es laboratorio-operador. Para otra instalación, definir ASC_INGESTA y ASC_OPERADOR con valores distintos en un fichero .env privado de Compose antes de levantar servicios. La API lee los secretos en el arranque, así que hay que recrear contenedores al rotar claves. La pasarela recibe solo su credencial. En ejecución directa se usan variables del entorno en las terminales.
+Conservar el puerto ligado a 127.0.0.1. Desde un puesto remoto autorizado usar un túnel SSH al servidor o un proxy TLS con autenticación. La lectura del laboratorio está abierta en la interfaz local. Una explotación compartida requiere alta y baja nominal de operadores, auditoría de identidad y autorización de lecturas antes de conectar sistemas del edificio.
+## Copia, restauración y ensayo
+En un despliegue directo ejecutar python archivo.py var/asc.sqlite copias/turno01.sqlite. El destino debe ser nuevo. El programa usa SQLite Backup y ejecuta integrity_check. Para restaurar, ejecutar python archivo.py copias/turno01.sqlite var/restaurada.sqlite y arrancar python servidor.py --db var/restaurada.sqlite. Comprobar la última orden y la última fecha recibida antes de iniciar la pasarela.
+En Compose usar docker compose exec plataforma python archivo.py var/asc.sqlite var/respaldo01.sqlite y docker compose cp plataforma:/app/var/respaldo01.sqlite ./respaldo01.sqlite. Para recuperar en un entorno de prueba, copiar la copia al nuevo host y arrancar con python servidor.py --db respaldo01.sqlite sobre una copia de trabajo. El original de respaldo se conserva independiente. Revisar la integridad y comprobar que el expediente abierto se puede cerrar en la restauración.
+## Incidencias y responsables
+|Frecuencia o disparador|Responsable|Actividad y registro|
+|---|---|---|
+|Cada turno|Operador|Comprobar enlace, cobertura y órdenes sin cierre. Registrar fecha y ventana en el parte.|
+|Al perder dos publicaciones|Operador y técnico de red|Distinguir ausencia de lecturas de caída de pasarela. Revisar alimentación, logs, acceso al borde y nueva ventana válida.|
+|Semanal|Administración|Copiar histórico, anotar tamaño y fecha, guardar fuera del equipo y comprobar la integridad.|
+|Mensual|Ingeniería de modelos|Comparar distribuciones, cobertura, sesgo y MAE con la revisión anterior. Evaluar riesgo con etiquetas confirmadas.|
+|Tras reparación o sustitución|Técnico del activo|Registrar número de serie, revisar escala, revalidar medición y versionar configuración.|
+|Trimestral|Responsable de mantenimiento|Analizar averías normalizadas por exposición, falsas alarmas y beneficio frente al coste de visitas.|
+Tabla 11. Plan propuesto de sostenimiento. El administrador revisa permisos al alta, baja y rotación. Un cambio se desarrolla en una copia de la base y se promueve tras superar los ensayos de interfaz y restauración.
+## Diagnóstico de problemas
+Si la interfaz abre pero indica sin enlace, comprobar si /salud responde y si el proceso pasarela sigue enviando. Un 403 señala credencial desalineada; cambiar ambos extremos y repetir. Un 409 al ingerir indica que el inicio ya pertenece a otro contenido: consultar el histórico y arrancar sin --inicio para continuar después de la última ventana. Si SQLite informa de disco lleno, pausar adquisición, realizar una copia y ampliar o archivar espacio antes de reintentar.
+Si una actualización empeora el modelo, conservar capturas y resultados anteriores, recuperar la revisión de software probada y usar una copia anterior solo si cambió el esquema. Las decisiones ya tomadas pertenecen al histórico de operación. Ejecutar la suite y comparar una captura conocida antes de reabrir el acceso. El tamaño de retención se acuerda con administración según espacio y política del edificio.
