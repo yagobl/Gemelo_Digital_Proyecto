@@ -1,0 +1,191 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "ASC-01"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "ASC-01",
+      "children": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "guia",
+      "mesh": 0,
+      "translation": [
+        -1.3,
+        8.5,
+        0
+      ],
+      "scale": [
+        0.12,
+        17,
+        0.12
+      ],
+      "extras": {
+        "serie": "SIM-G01",
+        "revision": "LAB-1",
+        "tags": []
+      }
+    },
+    {
+      "name": "motor",
+      "mesh": 0,
+      "translation": [
+        0,
+        18,
+        0
+      ],
+      "scale": [
+        1.2,
+        0.8,
+        0.8
+      ],
+      "extras": {
+        "serie": "SIM-M01",
+        "revision": "LAB-1",
+        "tags": [
+          "motor.vibracion",
+          "motor.corriente",
+          "motor.temperatura"
+        ]
+      }
+    },
+    {
+      "name": "conjunto_movil",
+      "children": [
+        5,
+        6
+      ]
+    },
+    {
+      "name": "guia_derecha",
+      "mesh": 0,
+      "translation": [
+        1.3,
+        8.5,
+        0
+      ],
+      "scale": [
+        0.12,
+        17,
+        0.12
+      ],
+      "extras": {
+        "serie": "SIM-G02",
+        "revision": "LAB-1",
+        "tags": []
+      }
+    },
+    {
+      "name": "cabina",
+      "mesh": 0,
+      "translation": [
+        0,
+        1.05,
+        0
+      ],
+      "scale": [
+        1.8,
+        2.1,
+        1.4
+      ],
+      "extras": {
+        "serie": "SIM-C01",
+        "revision": "LAB-1",
+        "tags": [
+          "cabina.posicion"
+        ]
+      }
+    },
+    {
+      "name": "puerta",
+      "mesh": 0,
+      "translation": [
+        0,
+        1.05,
+        0.73
+      ],
+      "scale": [
+        1.45,
+        1.85,
+        0.06
+      ],
+      "extras": {
+        "serie": "SIM-P01",
+        "revision": "LAB-1",
+        "tags": [
+          "puerta.ciclos"
+        ]
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0
+          },
+          "indices": 1
+        }
+      ]
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 132,
+      "uri": "data:application/octet-stream;base64,AAAAvwAAAL8AAAC/AAAAPwAAAL8AAAC/AAAAvwAAAD8AAAC/AAAAPwAAAD8AAAC/AAAAvwAAAL8AAAA/AAAAPwAAAL8AAAA/AAAAvwAAAD8AAAA/AAAAPwAAAD8AAAA/AAIBAQIDBAUGBQcGAAEEAQUEAgYDAwYHAAQCAgQGAQMFAwcF"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 96,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 96,
+      "byteLength": 36,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 8,
+      "type": "VEC3",
+      "min": [
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5121,
+      "count": 36,
+      "type": "SCALAR"
+    }
+  ]
+}

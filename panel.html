@@ -1,0 +1,38 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ASC-01 · Sala de mantenimiento</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2ec;color:#162e32;font:16px/1.5 "Segoe UI",sans-serif}header{background:#12363a;color:white;padding:22px max(5vw,20px);display:flex;align-items:center;justify-content:space-between}header b{letter-spacing:.13em}main{max-width:1250px;margin:auto;padding:35px 5vw}h1{font:500 clamp(32px,5vw,58px)/1.05 Georgia,serif;margin:0 0 24px}h2{font:500 24px Georgia,serif}section{background:white;border:1px solid #d5dad3;padding:22px;margin-bottom:16px;border-radius:8px}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}.metric{font-size:38px;color:#07695e}select,input,button{font:inherit;padding:8px;border:1px solid #aebeb8;border-radius:4px}button{background:#13564e;color:white;cursor:pointer}label{display:block;margin:10px 0}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:7px;border-bottom:1px solid #d7dfdc}canvas{width:100%;height:auto;background:#f2f6f3}output{display:block;color:#9c381a}small{color:#48635e}details{margin:14px 0}#historico{max-height:250px;overflow:auto}@media(max-width:780px){.grid{display:block}main{padding:20px 12px}section{padding:14px}}
+</style><header><b>ASC / 01</b><span id="enlace">Conectando…</span></header><main><h1>Mantenimiento del ascensor</h1>
+<label>Ventana de decisión UTC <select id="ventana"><option>Esperando la pasarela</option></select></label>
+<div class="grid"><div><section><h2>Diagnóstico de tracción</h2><div class="metric" id="prioridad">Esperando datos</div><p id="recomendacion"></p><table><thead><tr><th>Escenario</th><th>Riesgo simulado a 24 h</th><th>Revisión</th></tr></thead><tbody id="escenarios"></tbody></table></section>
+<section><h2>Orden de mantenimiento</h2><label>Credencial de operador <input type="password" id="clave" autocomplete="off"></label><label>Decisión o hallazgo <input id="nota" maxlength="500"></label><button id="abrir">Abrir orden</button> <button id="cerrar">Registrar cierre</button><output id="mensaje" aria-live="polite"></output><div id="historico"></div></section></div>
+<div><section><h2>Activo y señales</h2><canvas id="activo" width="430" height="250" aria-label="Alzado del ascensor y posición al final de la ventana"></canvas><div id="calidad"></div><a href="/maqueta.gltf" download>Descargar maqueta glTF</a></section></div></div>
+<section><h2>Vibración de la puerta · campaña de referencia</h2><p id="resultado"></p><canvas id="grafica" width="1020" height="175" aria-label="Serie temporal de vibración de puerta observada y predicha"></canvas><small>Verde oscuro: observación. Naranja: predicción a un minuto. Línea vertical: comienzo del tramo de prueba. Fuente: Axenie y Bortoli, 2020.</small></section></main>
+<script>
+const el=id=>document.getElementById(id), fecha=s=>new Date(s*1000).toISOString().slice(0,19).replace('T',' ');
+let datos,modelo,seleccion=null;
+function texto(tag,s){const e=document.createElement(tag);e.textContent=s;return e}
+function fila(tabla,celdas){const tr=document.createElement('tr');for(const s of celdas)tr.append(texto('td',s));tabla.append(tr)}
+function dibujar(v){const c=el('activo').getContext('2d');c.clearRect(0,0,430,250);const pos=v?.posicion;
+ for(let i=0;i<6;i++){const y=220-i*35;c.fillStyle='#b8c5c0';c.fillRect(45,y,170,1);c.fillStyle='#263f3a';c.fillText('P'+i,18,y+3)}
+ for(const n of modelo.nodes.filter(n=>n.mesh===0)){const [x,y]=n.translation,[w,h]=n.scale,movil=['cabina','puerta'].includes(n.name);
+ if(movil&&pos==null)continue;const alto=h*11.7,cy=220-(y+(movil?pos:0))*11.7;c.fillStyle=n.name==='motor'?'#c06a30':n.name==='puerta'?'#57a89b':'#1c5752';c.fillRect(132+x*36-w*18,cy-alto/2,w*36,alto);
+ if(n.extras.tags.length){c.fillStyle='#23433b';c.fillText(n.name+' · '+n.extras.serie,230,n.name==='motor'?22:n.name==='puerta'?135:105)}}
+ c.fillText(pos==null?'Posición desconocida':pos.toFixed(2)+' m',230,178)}
+function ver(){const v=datos?.ventanas.find(x=>x.inicio===seleccion)||datos?.ventanas[0];if(!v)return;const base=v.escenarios.base;
+ el('prioridad').textContent=base?base.prioridad.toUpperCase():v.estado;el('recomendacion').textContent=base?'Revisar tracción en un plazo orientativo de '+base.horas+' h.':'Comprobar el enlace y la instrumentación antes de programar una revisión.';
+ el('escenarios').replaceChildren();for(const [k,e] of Object.entries(v.escenarios))fila(el('escenarios'),[{base:'Observado',vibracion:'Vibración +15 %',trafico:'Ciclos +30 %'}[k],(100*e.riesgo).toFixed(2)+' %',e.horas+' h']);
+ el('calidad').replaceChildren();for(const [k,q] of Object.entries(v.cobertura))el('calidad').append(texto('p',k+' · '+(q*100).toFixed(1)+' %'));
+ el('historico').replaceChildren();for(const o of datos.ordenes)el('historico').append(texto('p',fecha(o.inicio)+' · '+o.nota+' · '+(o.hallazgo||'Abierta')));
+ const orden=datos.ordenes.find(o=>o.inicio===v.inicio);el('abrir').disabled=!base||!!orden;el('cerrar').disabled=!orden||!!orden.cierre;dibujar(v)}
+async function actualizar(){try{const r=await fetch('/api/estado');datos=await r.json();el('enlace').textContent='Pasarela · '+datos.enlace;
+ const s=el('ventana');s.replaceChildren(new Option('Seguir en directo',''));for(const v of datos.ventanas)s.add(new Option(fecha(v.inicio),v.inicio));s.value=seleccion??'';ver()}catch{el('enlace').textContent='Plataforma sin conexión'}}
+el('ventana').onchange=e=>{seleccion=e.target.value===''?null:Number(e.target.value);ver()};
+async function orden(ruta){const inicio=seleccion??datos?.ventanas[0]?.inicio;try{const r=await fetch('/api/'+ruta,{method:'POST',headers:{Authorization:'Bearer '+el('clave').value,'Content-Type':'application/json'},body:JSON.stringify({inicio,texto:el('nota').value})});const j=await r.json();el('mensaje').textContent=j.error||'Registro guardado';if(r.ok)el('nota').value='';await actualizar()}catch{el('mensaje').textContent='No se ha podido confirmar la operación'}}
+el('abrir').onclick=()=>orden('ordenes');el('cerrar').onclick=()=>orden('cierres');
+async function iniciar(){modelo=await(await fetch('/maqueta.gltf')).json();await actualizar();setInterval(actualizar,2000);
+ const d=await(await fetch('/api/puerta')).json(),m=d.informe;el('resultado').textContent=m.pares_test+' predicciones reservadas. Error absoluto medio: '+m.mae_db.toFixed(2)+' dB. Persistencia: '+m.mae_persistencia_db.toFixed(2)+' dB.';
+ const c=el('grafica').getContext('2d'),n=d.observado.length,x=i=>45+955*i/(n-1),y=v=>145-1.25*v;
+ c.fillStyle='#28413d';for(const v of [0,50,100])c.fillText(v+' dB',2,y(v));c.fillText('0 min',45,168);c.fillText((n-1)+' min',958,168);
+ for(const [a,color] of [[d.observado,'#12574d'],[d.predicho,'#c06a30']]){c.beginPath();c.strokeStyle=color;let primero=true;a.forEach((v,i)=>{if(v!==null){if(primero)c.moveTo(x(i),y(v));else c.lineTo(x(i),y(v));primero=false}});c.stroke()}c.fillRect(x(m.corte),10,1,135)}
+iniciar().catch(()=>el('enlace').textContent='Error al cargar los recursos');
+</script></html>
