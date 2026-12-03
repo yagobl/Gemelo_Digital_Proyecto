@@ -43,13 +43,19 @@ def decision(x):
 
 def resumir(lote):
     validos = {k: [] for k in CANALES}
+    calidad = {k: {"fallo_q": 0, "fuera_rango": 0, "ausentes": 900//cfg[3]} for k,cfg in CANALES.items()}
     for _, muestra in lote["muestras"]:
         for k, (v, q) in muestra.items():
             _, minimo, maximo, _, _ = CANALES[k]
-            if q == 1 and minimo <= v <= maximo:
+            calidad[k]["ausentes"] -= 1
+            if not q:
+                calidad[k]["fallo_q"] += 1
+            elif not minimo <= v <= maximo:
+                calidad[k]["fuera_rango"] += 1
+            else:
                 validos[k].append(v)
     cobertura = {k: len(v)/(900//CANALES[k][3]) for k, v in validos.items()}
-    salida = {"inicio": lote["inicio"], "cobertura": cobertura, "escenarios": {},
+    salida = {"inicio": lote["inicio"], "cobertura": cobertura, "calidad": calidad, "escenarios": {},
               "ultima_muestra": lote["inicio"] + lote["muestras"][-1][0] if lote["muestras"] else None}
     if min(cobertura.values()) < 0.95:
         salida["estado"] = "sin datos fiables"

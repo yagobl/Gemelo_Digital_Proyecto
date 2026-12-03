@@ -5,7 +5,7 @@
 <label>Ventana de decisión UTC <select id="ventana"><option>Esperando la pasarela</option></select></label>
 <div class="grid"><div><section><h2>Diagnóstico de tracción</h2><div class="metric" id="prioridad">Esperando datos</div><p id="recomendacion"></p><table><thead><tr><th>Escenario</th><th>Riesgo simulado a 24 h</th><th>Revisión</th></tr></thead><tbody id="escenarios"></tbody></table></section>
 <section><h2>Orden de mantenimiento</h2><label>Credencial de operador <input type="password" id="clave" autocomplete="off"></label><label>Decisión o hallazgo <input id="nota" maxlength="500"></label><button id="abrir">Abrir orden</button> <button id="cerrar">Registrar cierre</button><output id="mensaje" aria-live="polite"></output><div id="historico"></div></section></div>
-<div><section><h2>Activo y señales</h2><canvas id="activo" width="430" height="250" aria-label="Alzado del ascensor y posición al final de la ventana"></canvas><div id="calidad"></div><a href="/maqueta.gltf" download>Descargar maqueta glTF</a></section></div></div>
+<div><section><h2>Activo y señales</h2><canvas id="activo" width="430" height="250" aria-label="Alzado del ascensor y posición al final de la ventana"></canvas><details><summary>Calidad por instrumento</summary><div id="calidad"></div></details><a href="/maqueta.gltf" download>Descargar maqueta glTF</a></section></div></div>
 <section><h2>Vibración de la puerta · campaña de referencia</h2><p id="resultado"></p><canvas id="grafica" width="1020" height="175" aria-label="Serie temporal de vibración de puerta observada y predicha"></canvas><small>Verde oscuro: observación. Naranja: predicción a un minuto. Línea vertical: comienzo del tramo de prueba. Fuente: Axenie y Bortoli, 2020.</small></section></main>
 <script>
 const el=id=>document.getElementById(id), fecha=s=>new Date(s*1000).toISOString().slice(0,19).replace('T',' ');
@@ -19,9 +19,9 @@ function dibujar(v){const c=el('activo').getContext('2d');c.clearRect(0,0,430,25
  if(n.extras.tags.length){c.fillStyle='#23433b';c.fillText(n.name+' · '+n.extras.serie,230,n.name==='motor'?22:n.name==='puerta'?135:105)}}
  c.fillText(pos==null?'Posición desconocida':pos.toFixed(2)+' m',230,178)}
 function ver(){const v=datos?.ventanas.find(x=>x.inicio===seleccion)||datos?.ventanas[0];if(!v)return;const base=v.escenarios.base;
- el('prioridad').textContent=base?base.prioridad.toUpperCase():v.estado;el('recomendacion').textContent=base?'Revisar tracción en un plazo orientativo de '+base.horas+' h.':'Comprobar el enlace y la instrumentación antes de programar una revisión.';
+ el('prioridad').textContent=base?base.prioridad.toUpperCase():v.estado;el('recomendacion').textContent=base?'Revisar tracción antes de '+fecha(v.inicio+900+base.horas*3600)+' UTC (reloj simulado, '+base.horas+' h desde el fin de ventana).':'Comprobar el enlace y la instrumentación antes de programar una revisión.';
  el('escenarios').replaceChildren();for(const [k,e] of Object.entries(v.escenarios))fila(el('escenarios'),[{base:'Observado',vibracion:'Vibración +15 %',trafico:'Ciclos +30 %'}[k],(100*e.riesgo).toFixed(2)+' %',e.horas+' h']);
- el('calidad').replaceChildren();for(const [k,q] of Object.entries(v.cobertura))el('calidad').append(texto('p',k+' · '+(q*100).toFixed(1)+' %'));
+ el('calidad').replaceChildren();for(const [k,q] of Object.entries(v.cobertura))el('calidad').append(texto('p',k+' · '+(q*100).toFixed(1)+' % · ausentes: '+(v.calidad?.[k]?.ausentes??'—')+', rango: '+(v.calidad?.[k]?.fuera_rango??'—')+', Q mala: '+(v.calidad?.[k]?.fallo_q??'—')));
  el('historico').replaceChildren();for(const o of datos.ordenes)el('historico').append(texto('p',fecha(o.inicio)+' · '+o.nota+' · '+(o.hallazgo||'Abierta')));
  const orden=datos.ordenes.find(o=>o.inicio===v.inicio);el('abrir').disabled=!base||!!orden;el('cerrar').disabled=!orden||!!orden.cierre;dibujar(v)}
 async function actualizar(){try{const r=await fetch('/api/estado');datos=await r.json();el('enlace').textContent='Pasarela · '+datos.enlace;
