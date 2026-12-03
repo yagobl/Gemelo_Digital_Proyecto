@@ -1,0 +1,5 @@
+# Campaña independiente de la puerta
+Cristian Axenie y Stefano Bortoli, *Predictive maintenance dataset*, Huawei Munich Research Center (2020). DOI [10.5281/zenodo.3653909](https://zenodo.org/records/3653909). [CSV de los autores, revisión fijada](https://github.com/omlstreaming/grc-datasets-pred-maintenance/blob/6abc983e1f699f068756575c2cd6a71deaf863be/predictive-maintenance-dataset.csv).
+
+La fuente publica tres canales a 4 Hz sin horas absolutas ni etiquetas de avería. Cada fila derivada conserva la mediana de 240 muestras consecutivas. Minuto cero significa inicio del registro. Se omite la cola incompleta. Para reconstruir el derivado, descargar el CSV enlazado y ejecutar `python puerta.py --reducir predictive-maintenance-dataset.csv`. El JSON conserva recuentos, SHA-256 normalizado a LF y resultados. Para repetir la evaluación sin red basta `python puerta.py`. Las medianas de dB describen el valor típico de la indicación del instrumento.
+Hay celdas que la fuente distribuye como texto de fecha. Se excluyen del cálculo de su canal conservando la posición temporal. El JSON cuenta estas exclusiones.

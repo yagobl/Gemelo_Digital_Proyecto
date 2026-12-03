@@ -1,0 +1,24 @@
+{
+  "celdas_no_numericas": 5777,
+  "filas_fuente": 112001,
+  "cola_descartada": 161,
+  "sha256_csv_lf": "30f5358a6b56e850d8af4b99dd9915ad1b93dd1c61f897db45c9a1d025ac5696",
+  "minutos": 466,
+  "corte": 326,
+  "pares_test": 139,
+  "pendiente": 0.9039337595484627,
+  "intercepto": 3.5655549887781817,
+  "rango_cal_db": [
+    6.12,
+    98.46
+  ],
+  "rango_test_db": [
+    3.12,
+    69.4105
+  ],
+  "mae_db": 1.8631062620927616,
+  "rmse_db": 5.663900901869539,
+  "sesgo_db": 0.7232368328552466,
+  "max_abs_db": 59.34404920591675,
+  "mae_persistencia_db": 1.3170827338129496
+}
