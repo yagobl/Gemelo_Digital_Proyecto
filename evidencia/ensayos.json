@@ -1,0 +1,250 @@
+{
+  "escenarios": [
+    {
+      "modo": "normal",
+      "bytes_json": 72198,
+      "estado": "válido",
+      "escenarios": {
+        "base": {
+          "entradas": {
+            "vibracion": 2.496,
+            "temperatura": 41.96680555555555,
+            "corriente": 12.284,
+            "ciclos": 14
+          },
+          "riesgo": 0.00468947084161697,
+          "horas": 168,
+          "prioridad": "rutina",
+          "nodo": "motor"
+        },
+        "vibracion": {
+          "entradas": {
+            "vibracion": 2.8703999999999996,
+            "temperatura": 41.96680555555555,
+            "corriente": 12.284,
+            "ciclos": 14
+          },
+          "riesgo": 0.009059599239569937,
+          "horas": 168,
+          "prioridad": "rutina",
+          "nodo": "motor"
+        },
+        "trafico": {
+          "entradas": {
+            "vibracion": 2.496,
+            "temperatura": 41.96680555555555,
+            "corriente": 12.284,
+            "ciclos": 18.2
+          },
+          "riesgo": 0.00958519209906216,
+          "horas": 168,
+          "prioridad": "rutina",
+          "nodo": "motor"
+        }
+      },
+      "cobertura": {
+        "motor.vibracion": 1.0,
+        "motor.corriente": 1.0,
+        "motor.temperatura": 1.0,
+        "cabina.posicion": 1.0,
+        "puerta.ciclos": 1.0
+      }
+    },
+    {
+      "modo": "desgaste",
+      "bytes_json": 72171,
+      "estado": "válido",
+      "escenarios": {
+        "base": {
+          "entradas": {
+            "vibracion": 6.988,
+            "temperatura": 59.96680555555555,
+            "corriente": 12.284,
+            "ciclos": 14
+          },
+          "riesgo": 0.9988076885032339,
+          "horas": 4,
+          "prioridad": "urgente",
+          "nodo": "motor"
+        },
+        "vibracion": {
+          "entradas": {
+            "vibracion": 8.0362,
+            "temperatura": 59.96680555555555,
+            "corriente": 12.284,
+            "ciclos": 14
+          },
+          "riesgo": 0.9998445362704624,
+          "horas": 4,
+          "prioridad": "urgente",
+          "nodo": "motor"
+        },
+        "trafico": {
+          "entradas": {
+            "vibracion": 6.988,
+            "temperatura": 59.96680555555555,
+            "corriente": 12.284,
+            "ciclos": 18.2
+          },
+          "riesgo": 0.9994191859913544,
+          "horas": 4,
+          "prioridad": "urgente",
+          "nodo": "motor"
+        }
+      },
+      "cobertura": {
+        "motor.vibracion": 1.0,
+        "motor.corriente": 1.0,
+        "motor.temperatura": 1.0,
+        "cabina.posicion": 1.0,
+        "puerta.ciclos": 1.0
+      }
+    },
+    {
+      "modo": "corte",
+      "bytes_json": 58,
+      "estado": "sin datos fiables",
+      "escenarios": {},
+      "cobertura": {
+        "motor.vibracion": 0.0,
+        "motor.corriente": 0.0,
+        "motor.temperatura": 0.0,
+        "cabina.posicion": 0.0,
+        "puerta.ciclos": 0.0
+      }
+    }
+  ],
+  "umbrales": [
+    {
+      "umbral": 0.25,
+      "tp": 333,
+      "fp": 98,
+      "fn": 38,
+      "precision": 0.7726218097447796,
+      "sensibilidad": 0.8975741239892183
+    },
+    {
+      "umbral": 0.35,
+      "tp": 317,
+      "fp": 74,
+      "fn": 54,
+      "precision": 0.8107416879795396,
+      "sensibilidad": 0.8544474393530997
+    },
+    {
+      "umbral": 0.5,
+      "tp": 299,
+      "fp": 43,
+      "fn": 72,
+      "precision": 0.8742690058479532,
+      "sensibilidad": 0.8059299191374663
+    },
+    {
+      "umbral": 0.65,
+      "tp": 271,
+      "fp": 26,
+      "fn": 100,
+      "precision": 0.9124579124579124,
+      "sensibilidad": 0.7304582210242587
+    },
+    {
+      "umbral": 0.75,
+      "tp": 237,
+      "fp": 17,
+      "fn": 134,
+      "precision": 0.9330708661417323,
+      "sensibilidad": 0.6388140161725068
+    },
+    {
+      "umbral": 0.9,
+      "tp": 185,
+      "fp": 3,
+      "fn": 186,
+      "precision": 0.9840425531914894,
+      "sensibilidad": 0.49865229110512127
+    }
+  ],
+  "diagnostico": {
+    "perfiles": 2000,
+    "semilla": 724,
+    "brier": 0.04401033026835301,
+    "brier_constante": 0.15111475,
+    "tp": 237,
+    "fp": 17,
+    "fn": 134,
+    "tn": 1612
+  },
+  "calidad": [
+    {
+      "faltan": 0,
+      "cobertura": 1.0,
+      "estado": "válido"
+    },
+    {
+      "faltan": 8,
+      "cobertura": 0.9555555555555556,
+      "estado": "válido"
+    },
+    {
+      "faltan": 9,
+      "cobertura": 0.95,
+      "estado": "válido"
+    },
+    {
+      "faltan": 10,
+      "cobertura": 0.9444444444444444,
+      "estado": "sin datos fiables"
+    },
+    {
+      "faltan": 18,
+      "cobertura": 0.9,
+      "estado": "sin datos fiables"
+    },
+    {
+      "faltan": 180,
+      "cobertura": 0.0,
+      "estado": "sin datos fiables"
+    }
+  ],
+  "puerta": {
+    "mayores_errores": [
+      {
+        "minuto": 333,
+        "anterior": 69.4105,
+        "observado": 6.964,
+        "estimado": 66.30804920591675,
+        "error": 59.34404920591675
+      },
+      {
+        "minuto": 350,
+        "anterior": 3.12,
+        "observado": 30.055,
+        "estimado": 6.385828318569385,
+        "error": -23.669171681430615
+      },
+      {
+        "minuto": 332,
+        "anterior": 68.81,
+        "observado": 69.4105,
+        "estimado": 65.7652369833079,
+        "error": -3.6452630166920983
+      },
+      {
+        "minuto": 331,
+        "anterior": 68.21,
+        "observado": 68.81,
+        "estimado": 65.22287672757881,
+        "error": -3.587123272421195
+      },
+      {
+        "minuto": 330,
+        "anterior": 67.6105,
+        "observado": 68.21,
+        "estimado": 64.68096843872951,
+        "error": -3.529031561270486
+      }
+    ],
+    "mediana_absoluta": 0.9746951433826254,
+    "mae_sin_maximo": 1.4465776900360663
+  }
+}
