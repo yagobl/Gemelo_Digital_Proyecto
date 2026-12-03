@@ -123,6 +123,13 @@ class Laboratorio(unittest.TestCase):
         with self.assertRaises(ValueError):
             registrar(self.ruta,1800,"Sin evidencia")
 
+    def test_programacion(self):
+        ingerir(self.ruta,self.lote)
+        with self.assertRaises(ValueError):
+            registrar(self.ruta,900,"Revisar",prevista=1200)
+        registrar(self.ruta,900,"Revisar",prevista=3600)
+        self.assertEqual(estado(self.ruta,8)["ordenes"][0]["prevista"],3600)
+
     def test_cierre(self):
         ingerir(self.ruta,self.lote)
         registrar(self.ruta,900,"Revisar")

@@ -61,7 +61,7 @@ def servicio(host, puerto, ruta, periodo, ingesta, operador):
                     nuevo = ingerir(ruta, body)
                     self.enviar(201 if nuevo else 200, {"nuevo": nuevo})
                 else:
-                    registrar(ruta, body.get("inicio"), body.get("texto"), self.path == "/api/cierres")
+                    registrar(ruta, body.get("inicio"), body.get("texto"), self.path == "/api/cierres", body.get("prevista"))
                     self.enviar(201, {"guardado": True})
             except Conflicto as exc:
                 self.enviar(409, {"error": str(exc)})

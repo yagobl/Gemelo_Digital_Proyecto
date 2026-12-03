@@ -36,6 +36,9 @@ def iniciar(ruta):
         CREATE TABLE IF NOT EXISTS ordenes(inicio INTEGER PRIMARY KEY, nota TEXT NOT NULL,
             apertura REAL NOT NULL, hallazgo TEXT, cierre REAL);
         """)
+        columnas = {fila[1] for fila in db.execute("PRAGMA table_info(ordenes)")}
+        if "prevista" not in columnas:
+            db.execute("ALTER TABLE ordenes ADD COLUMN prevista INTEGER")
 
 
 def ingerir(ruta, lote):
@@ -65,7 +68,7 @@ def estado(ruta, periodo, ahora=None):
             "recibido": recibido, "enlace": "sin enlace" if recibido is None or ahora-recibido>=2*periodo else "en línea"}
 
 
-def registrar(ruta, inicio, texto, cerrar=False):
+def registrar(ruta, inicio, texto, cerrar=False, prevista=None):
     if type(inicio) is not int or not isinstance(texto, str) or not 1 <= len(texto.strip()) <= 500:
         raise ValueError("Indique ventana y texto de 1 a 500 caracteres")
     with conexion(ruta) as db:
@@ -79,8 +82,14 @@ def registrar(ruta, inicio, texto, cerrar=False):
             fila = db.execute("SELECT informe FROM lotes WHERE inicio=?", (inicio,)).fetchone()
             if not fila or not json.loads(fila[0])["escenarios"]:
                 raise ValueError("La ventana carece de diagnóstico válido")
+            horas = json.loads(fila[0])["escenarios"]["base"]["horas"]
+            if prevista is None:
+                prevista = inicio + 900 + 3600*horas
+            if type(prevista) is not int or not inicio + 900 <= prevista < 4102444800:
+                raise ValueError("Fecha prevista anterior al cierre de ventana o fuera de rango")
             try:
-                db.execute("INSERT INTO ordenes VALUES(?,?,?,NULL,NULL)", (inicio,texto.strip(),time.time()))
+                db.execute("INSERT INTO ordenes(inicio,nota,apertura,prevista) VALUES(?,?,?,?)",
+                           (inicio,texto.strip(),time.time(),prevista))
             except sqlite3.IntegrityError as exc:
                 raise Conflicto("Esta ventana ya tiene expediente") from exc
 
