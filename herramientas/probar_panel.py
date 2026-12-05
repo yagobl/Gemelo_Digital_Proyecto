@@ -41,7 +41,7 @@ def comprobar(captura=None):
                     opciones.append("--screenshot="+str(Path(captura).resolve()))
                 r=subprocess.run([*opciones,base],capture_output=True,timeout=60)
                 dom=r.stdout.decode("utf-8",errors="replace")
-                for marca in (">URGENTE<","lecturas con Q=1","139 predicciones reservadas","Descargar captura CSV"):
+                for marca in (">URGENTE<","lecturas comunicadas correctamente","139 predicciones reservadas","Descargar captura CSV"):
                     if marca not in dom:
                         raise AssertionError("Falta en el DOM: "+marca)
                 if captura and not Path(captura).is_file():

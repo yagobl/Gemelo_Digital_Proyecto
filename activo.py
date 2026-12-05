@@ -12,6 +12,23 @@ CANALES = {
 }
 
 
+def calidad_lectura(tag, lectura, version):
+    """Traduce el registro recibido a V/Q/K según la guía UIE."""
+    valor, q = lectura[:2]
+    k = lectura[2] if version == 2 else 0
+    if version == 1:
+        q = 1 - q
+    minimo, maximo = CANALES[tag][1:3]
+    if k == 0:
+        if valor < minimo:
+            k = 20
+        elif valor > maximo:
+            k = 30
+        elif tag == "puerta.ciclos" and int(valor) != valor:
+            k = 10
+    return valor, q, k
+
+
 def generar(inicio, modo="normal"):
     rng = random.Random(inicio)
     muestras = []
@@ -36,13 +53,13 @@ def generar(inicio, modo="normal"):
             valores["motor.temperatura"] += 18
         if modo == "corte":
             continue
-        muestra = {k: [round(v, 3), 1] for k, v in valores.items() if t % CANALES[k][3] == 0}
+        muestra = {k: [round(v, 3), 0, 0] for k, v in valores.items() if t % CANALES[k][3] == 0}
         muestras.append([t, muestra])
-    return {"version": 1, "activo": "ASC-01", "inicio": inicio, "muestras": muestras}
+    return {"version": 2, "activo": "ASC-01", "inicio": inicio, "muestras": muestras}
 
 
 def validar(lote):
-    if not isinstance(lote, dict) or lote.get("version") != 1 or lote.get("activo") != "ASC-01":
+    if not isinstance(lote, dict) or type(lote.get("version")) is not int or lote["version"] not in (1, 2) or lote.get("activo") != "ASC-01":
         raise ValueError("Activo o versión desconocidos")
     inicio = lote.get("inicio")
     if type(inicio) is not int or not 0 <= inicio < 4102444800 or inicio % 900:
@@ -61,8 +78,10 @@ def validar(lote):
         for tag, par in datos.items():
             if tag not in CANALES or t % CANALES[tag][3]:
                 raise ValueError("Canal o cadencia incorrectos")
-            if not isinstance(par, list) or len(par) != 2:
-                raise ValueError("Se espera [V,Q]")
-            v, q = par
+            if not isinstance(par, list) or len(par) != lote["version"] + 1:
+                raise ValueError("Longitud incorrecta para la versión")
+            v, q = par[:2]
+            if lote["version"] == 2 and (type(par[2]) is not int or par[2] not in (0,10,20,30)):
+                raise ValueError("Código K desconocido")
             if type(v) not in (int, float) or not math.isfinite(v) or type(q) is not int or q not in (0, 1):
                 raise ValueError("Valor o calidad inválidos")

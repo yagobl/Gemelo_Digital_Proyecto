@@ -14,6 +14,11 @@ def lecturas(ruta):
             valor = float(r["valor"])
             if clave in salida or clave[1] not in CANALES or not math.isfinite(valor):
                 raise ValueError(f"Lectura inválida o repetida: {clave}")
+            if "q" in r:
+                # El CSV v1 conserva validez positiva; v2 usa Q=0 y K=0.
+                q_correcta = "0" if "k" in r else "1"
+                if r["q"] != q_correcta or r.get("k","0") != "0":
+                    raise ValueError(f"Lectura sin calidad suficiente para certificar: {clave}")
             salida[clave] = valor
     return salida
 

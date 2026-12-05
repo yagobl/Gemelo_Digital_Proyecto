@@ -2,7 +2,7 @@
   "escenarios": [
     {
       "modo": "normal",
-      "bytes_json": 72198,
+      "bytes_json": 76878,
       "estado": "válido",
       "escenarios": {
         "base": {
@@ -52,7 +52,7 @@
     },
     {
       "modo": "desgaste",
-      "bytes_json": 72171,
+      "bytes_json": 76851,
       "estado": "válido",
       "escenarios": {
         "base": {

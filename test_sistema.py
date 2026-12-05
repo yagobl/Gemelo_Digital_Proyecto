@@ -54,9 +54,27 @@ class Laboratorio(unittest.TestCase):
             ingerir(self.ruta,generar(900,"corte"))
 
     def test_calidad(self):
-        self.lote["muestras"][0][1]["motor.vibracion"]=[50,1]
-        self.lote["muestras"][1][1]["motor.vibracion"]=[2,0]
+        self.lote["muestras"][0][1]["motor.vibracion"]=[50,0,0]
+        self.lote["muestras"][1][1]["motor.vibracion"]=[2,1,0]
         self.assertAlmostEqual(resumir(self.lote)["cobertura"]["motor.vibracion"],898/900)
+
+    def test_compatibilidad_v1(self):
+        antiguo = generar(900)
+        antiguo["version"] = 1
+        for _, muestra in antiguo["muestras"]:
+            for tag, (v,q,k) in muestra.items():
+                muestra[tag] = [v,1-q]
+        validar(antiguo)
+        self.assertEqual(resumir(antiguo),resumir(self.lote))
+        ingerir(self.ruta,antiguo)
+        self.assertFalse(ingerir(self.ruta,antiguo))
+
+    def test_codigo_sensor(self):
+        self.lote["muestras"][0][1]["motor.corriente"]=[11,0,10]
+        self.assertEqual(resumir(self.lote)["calidad"]["motor.corriente"]["fallo_sensor"],1)
+        self.lote["muestras"][0][1]["motor.corriente"][2]=99
+        with self.assertRaises(ValueError):
+            validar(self.lote)
 
     def test_corte(self):
         self.assertFalse(resumir(generar(900,"corte"))["escenarios"])
@@ -110,7 +128,7 @@ class Laboratorio(unittest.TestCase):
             self.assertEqual(json.load(r)["lote"],self.lote)
         with urlopen(url+"/api/exportar.csv?inicio=900") as r:
             lineas=r.read().decode().splitlines()
-            self.assertEqual(lineas[0],"utc,tag,valor,q")
+            self.assertEqual(lineas[0],"utc,tag,valor,q,k")
             self.assertEqual(len(lineas),2341)
         with self.assertRaises(HTTPError) as err:
             post("/api/ordenes",{"inicio":900,"texto":"Inspección"},"gateway")
@@ -134,7 +152,9 @@ class Laboratorio(unittest.TestCase):
         with self.assertRaises(ValueError):
             registrar(self.ruta,900,"Revisar",prevista=1200)
         registrar(self.ruta,900,"Revisar",prevista=3600)
-        self.assertEqual(estado(self.ruta,8)["ordenes"][0]["prevista"],3600)
+        orden = estado(self.ruta,8)["ordenes"][0]
+        self.assertEqual(orden["prevista"],3600)
+        self.assertEqual(orden["equipo"],"SIM-M01 / LAB-1")
 
     def test_cierre(self):
         ingerir(self.ruta,self.lote)

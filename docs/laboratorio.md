@@ -17,7 +17,7 @@ Quitar 9 de las 180 temperaturas produce cobertura 0,95 y conserva inferencia. Q
 El bloqueo se calcula antes de generar escenarios. Para verificarlo se prueba tanto una captura vacía como una parcialmente recibida. En una instalación real habría que añadir una regla sobre el mayor hueco continuo: nueve muestras contiguas ocultan más de cuarenta segundos de evolución térmica aunque se cumpla la cobertura total.
 
 ## 3. Medir el coste de transporte
-Una captura nominal de inicio 900 ocupa 72.198 bytes al serializar el cuerpo compacto. Con 96 ventanas al día son aproximadamente 6,93 MB diarios de contenido y 624 MB por 90 días sin compresión. El tráfico transmitido por la pasarela incluye además espacios de JSON y cabeceras. SQLite añade índices y resúmenes. El volumen medido aquí es una cota orientativa del contenido, insuficiente para fijar por sí sola el tamaño de disco.
+Una captura nominal de inicio 900 ocupa 76.878 bytes al serializar el cuerpo compacto. Con 96 ventanas al día son aproximadamente 7,38 MB diarios de contenido y 664 MB por 90 días sin compresión. El tráfico transmitido por la pasarela incluye además espacios de JSON y cabeceras. SQLite añade índices y resúmenes. El volumen medido aquí es una cota orientativa del contenido, insuficiente para fijar por sí sola el tamaño de disco.
 En un piloto mantener un día de capturas a cadencia normal y registrar el tamaño antes y después de copia. Estimar crecimiento con y sin cortes y reservar margen para efectuar restauraciones. El modo acelerado genera 450 ventanas por hora de pared. Detenerlo después de la demostración evita que se confundan los volúmenes del laboratorio con tráfico residencial real.
 
 ## 4. Contrastar la prioridad con el coste de error

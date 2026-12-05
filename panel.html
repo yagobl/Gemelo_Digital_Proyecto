@@ -12,13 +12,13 @@
 const unidades={'motor.vibracion':'mm/s RMS','motor.temperatura':'°C','motor.corriente':'A','cabina.posicion':'m','puerta.ciclos':'ciclos'};
 let crudo,peticion=0,ultimoInicio;
 function trazar(){const c=el('senal').getContext('2d');c.clearRect(0,0,1020,185);
- const tag=el('instrumento').value,serie=(crudo?.lote.muestras??[]).filter(f=>f[1][tag]&&f[1][tag][1]===1).map(f=>[f[0],f[1][tag][0]]);
+ const tag=el('instrumento').value,serie=(crudo?.lote.muestras??[]).filter(f=>f[1][tag]&&f[1][tag][1]===(crudo.lote.version===1?1:0)).map(f=>[f[0],f[1][tag][0]]);
  if(!serie.length){el('lectura').textContent='Sin lecturas comunicadas como válidas';return}
  const vals=serie.map(p=>p[1]),min=Math.min(...vals),max=Math.max(...vals),y=v=>145-118*(v-min)/(max-min||1);
  c.fillStyle='#33564b';c.fillText(max.toFixed(2),5,27);c.fillText(min.toFixed(2),5,145);c.fillText('0 s',50,168);c.fillText('899 s',970,168);
  c.strokeStyle='#cbdcd7';c.strokeRect(50,22,935,125);c.beginPath();c.strokeStyle='#11655a';
  let previo=-100;for(const [t,v] of serie){const x=50+t*935/899;if(t-previo>(tag==='motor.vibracion'||tag==='motor.corriente'?1:5))c.moveTo(x,y(v));else c.lineTo(x,y(v));previo=t}c.stroke();
- el('lectura').textContent=serie.length+' lecturas con Q=1 · última: '+vals.at(-1)+' '+unidades[tag]+' · SHA-256 '+crudo.huella.slice(0,12)}
+ el('lectura').textContent=serie.length+' lecturas comunicadas correctamente · última: '+vals.at(-1)+' '+unidades[tag]+' · SHA-256 '+crudo.huella.slice(0,12)}
 async function captura(inicio){if(inicio===ultimoInicio)return;ultimoInicio=inicio;const turno=++peticion;crudo=null;trazar();
  el('exportar').href='/api/exportar.csv?inicio='+inicio;
  try{const r=await fetch('/api/telemetria?inicio='+inicio);if(!r.ok)throw Error();const v=await r.json();if(turno===peticion){crudo=v;trazar()}}
@@ -37,7 +37,7 @@ function ver(){const v=datos?.ventanas.find(x=>x.inicio===seleccion)||datos?.ven
  el('prioridad').textContent=base?base.prioridad.toUpperCase():v.estado;el('recomendacion').textContent=base?'Revisar tracción antes de '+fecha(v.inicio+900+base.horas*3600)+' UTC (reloj simulado, '+base.horas+' h desde el fin de ventana).':'Comprobar el enlace y la instrumentación antes de programar una revisión.';
  el('escenarios').replaceChildren();for(const [k,e] of Object.entries(v.escenarios))fila(el('escenarios'),[{base:'Observado',vibracion:'Vibración +15 %',trafico:'Ciclos +30 %'}[k],(100*e.riesgo).toFixed(2)+' %',e.horas+' h']);
  el('calidad').replaceChildren();for(const [k,q] of Object.entries(v.cobertura))el('calidad').append(texto('p',k+' · '+(q*100).toFixed(1)+' % · ausentes: '+(v.calidad?.[k]?.ausentes??'—')+', rango: '+(v.calidad?.[k]?.fuera_rango??'—')+', Q mala: '+(v.calidad?.[k]?.fallo_q??'—')));
- el('historico').replaceChildren();for(const o of datos.ordenes)el('historico').append(texto('p',fecha(o.inicio)+' · '+o.nota+' · visita '+(o.prevista?fecha(o.prevista)+' UTC':'sin fecha')+' · '+(o.hallazgo||'Abierta')));
+ el('historico').replaceChildren();for(const o of datos.ordenes)el('historico').append(texto('p',fecha(o.inicio)+' · '+(o.equipo||'equipo sin registrar')+' · '+o.nota+' · visita '+(o.prevista?fecha(o.prevista)+' UTC':'sin fecha')+' · '+(o.hallazgo||'Abierta')));
  const orden=datos.ordenes.find(o=>o.inicio===v.inicio);el('abrir').disabled=!base||!!orden;el('cerrar').disabled=!orden||!!orden.cierre;dibujar(v)}
 async function actualizar(){try{const r=await fetch('/api/estado');datos=await r.json();el('enlace').textContent='Pasarela · '+datos.enlace;
  const s=el('ventana');s.replaceChildren(new Option('Seguir en directo',''));for(const v of datos.ventanas)s.add(new Option(fecha(v.inicio),v.inicio));s.value=seleccion??'';ver()}catch{el('enlace').textContent='Plataforma sin conexión'}}

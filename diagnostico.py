@@ -3,7 +3,7 @@ import json
 import math
 import random
 from statistics import mean, variance
-from activo import CANALES
+from activo import CANALES, calidad_lectura
 
 FEATURES = ("vibracion", "temperatura", "corriente", "ciclos")
 
@@ -43,14 +43,16 @@ def decision(x):
 
 def resumir(lote):
     validos = {k: [] for k in CANALES}
-    calidad = {k: {"fallo_q": 0, "fuera_rango": 0, "ausentes": 900//cfg[3]} for k,cfg in CANALES.items()}
+    calidad = {k: {"fallo_q": 0, "fallo_sensor": 0, "fuera_rango": 0, "ausentes": 900//cfg[3]} for k,cfg in CANALES.items()}
     for _, muestra in lote["muestras"]:
-        for k, (v, q) in muestra.items():
-            _, minimo, maximo, _, _ = CANALES[k]
+        for k, lectura in muestra.items():
+            v, q, coherencia = calidad_lectura(k, lectura, lote["version"])
             calidad[k]["ausentes"] -= 1
-            if not q:
+            if q == 1:
                 calidad[k]["fallo_q"] += 1
-            elif not minimo <= v <= maximo:
+            elif coherencia == 10:
+                calidad[k]["fallo_sensor"] += 1
+            elif coherencia in (20, 30):
                 calidad[k]["fuera_rango"] += 1
             else:
                 validos[k].append(v)

@@ -1,6 +1,6 @@
 # Manual de integración por sistema externo
 ## A1. Alta y sincronización de un productor
-El identificador del equipo se asigna al dar de alta la instalación. Una pasarela que publique ASC-02 en esta plataforma debe recibir un rechazo. La versión 1 del contrato usa una única serie temporal por activo. Las fechas son enteros UTC y se alinean antes de agrupar señales; la zona horaria del navegador afecta únicamente a cómo se presentan al usuario.
+El identificador del equipo se asigna al dar de alta la instalación. Una pasarela que publique ASC-02 en esta plataforma debe recibir un rechazo. La versión 2 del contrato usa una única serie temporal por activo. Las fechas son enteros UTC y se alinean antes de agrupar señales; la zona horaria del navegador afecta únicamente a cómo se presentan al usuario.
 Para integrar otro productor, tome 15 minutos completos de captura y ordene las filas por instante de adquisición. Convierta cada instante a desplazamiento desde el comienzo de la ventana. Si dos dispositivos leen el mismo segundo, combine sus tags en un único objeto. Si dos dispositivos pretenden publicar el mismo tag para ese instante, resuelva primero cuál es la fuente de referencia. El contrato rechaza desplazamientos duplicados.
 La cadencia se verifica en la frontera: el segundo 895 admite posición y temperatura, el 899 solo los canales rápidos. El segundo 900 pertenece a la ventana siguiente. Esta regla evita contar dos veces el mismo dato al concatenar capturas.
 ## A2. Casos de prueba del mensaje
@@ -9,7 +9,7 @@ La cadencia se verifica en la frontera: el segundo 895 admite posición y temper
 |Fecha desalineada|inicio 901|400, corregir el reloj o el empaquetado|
 |Lectura lenta fuera de fase|cabina.posicion en segundo 1|400, revisar temporización|
 |Etiqueta desconocida|motor.rpm|400, revisar diccionario o introducir una versión nueva|
-|Valor imposible en trama válida|motor.corriente de 70 A con Q=1|201, registro crudo conservado y lectura excluida del modelo|
+|Valor imposible en trama válida|motor.corriente de 70 A con Q=0|201, registro crudo conservado y lectura excluida del modelo|
 |Escritura repetida|mismo inicio y misma huella|200, conservar el resultado anterior|
 Tabla 16. Oráculo del integrador de pasarela. El cuarto caso distingue los problemas de formato de los problemas del instrumento. Conservar una lectura físicamente sospechosa permite estudiar la saturación después.
 ## A3. Disponibilidad, reenvío y discrepancias

@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from activo import calidad_lectura
 from archivo import Conflicto, estado, ingerir, iniciar, registrar, telemetria
 from puerta import RESULTADO, serie_real
 
@@ -45,10 +46,13 @@ def servicio(host, puerto, ruta, periodo, ingesta, operador):
                     return self.enviar(200, registro)
                 salida = io.StringIO(newline="")
                 writer = csv.writer(salida)
-                writer.writerow(("utc", "tag", "valor", "q"))
+                version = registro["lote"]["version"]
+                campos = ("utc", "tag", "valor", "q")
+                writer.writerow((*campos, "k") if version == 2 else campos)
                 for segundo, canales in registro["lote"]["muestras"]:
-                    for tag, (valor, q) in canales.items():
-                        writer.writerow((inicio + segundo, tag, valor, q))
+                    for tag, lectura in canales.items():
+                        valores = calidad_lectura(tag, lectura, version) if version == 2 else lectura
+                        writer.writerow((inicio + segundo, tag, *valores))
                 self.enviar(200, salida.getvalue().encode(), "text/csv")
             elif path == "/api/puerta":
                 informe = json.loads(RESULTADO.read_text())
