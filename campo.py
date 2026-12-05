@@ -4,12 +4,19 @@ import csv
 import json
 import math
 from activo import CANALES
+from campana import recuentos
 
 
 def lecturas(ruta):
     salida = {}
     with open(ruta, encoding="utf-8-sig", newline="") as f:
-        for r in csv.DictReader(f):
+        lector = csv.DictReader(f)
+        campos = lector.fieldnames or []
+        if not {"utc","tag","valor"} <= set(campos) or len(set(campos)) != len(campos):
+            raise ValueError(f"{ruta}: se necesitan utc,tag,valor y cabeceras únicas")
+        for r in lector:
+            if None in r or any(not r[c] for c in ("utc","tag","valor")):
+                raise ValueError(f"{ruta}, línea {lector.line_num}: registro incompleto")
             clave = (r["utc"], r["tag"])
             valor = float(r["valor"])
             if clave in salida or clave[1] not in CANALES or not math.isfinite(valor):
@@ -23,14 +30,25 @@ def lecturas(ruta):
     return salida
 
 
-def comparar(medido, referencia):
+def comparar(medido, referencia, inicio=None, fin=None):
+    if (inicio is None) != (fin is None) or (inicio is not None and fin <= inicio):
+        raise ValueError("Indique juntos inicio y fin exclusivo de una campaña de duración positiva")
     a,b = lecturas(medido), lecturas(referencia)
     filas = []
     for tag in CANALES:
         claves = [k for k in a.keys()|b.keys() if k[1]==tag]
+        cobertura = {}
+        if inicio is not None:
+            paso = CANALES[tag][3]
+            for instante, _ in claves:
+                t = int(instante)
+                if str(t) != instante or not inicio <= t < fin or t % paso:
+                    raise ValueError(f"Lectura fuera de la rejilla UTC: {instante}, {tag}")
+            esperadas = (fin-1)//paso - (inicio-1)//paso
+            cobertura = {"esperadas": esperadas, "ausentes_en_ambos": esperadas-len(claves)}
         errores = [abs(a[k]-b[k]) for k in claves if k in a and k in b]
-        excesos = sum(abs(a[k]-b[k]) > abs(b[k])*0.05 for k in claves if k in a and k in b)
-        filas.append({"tag":tag, "parejas":len(errores), "sin_pareja":len(claves)-len(errores),
+        excesos = sum(abs(a[k]-b[k]) > abs(b[k])*0.05*(1+1e-14) for k in claves if k in a and k in b)
+        filas.append({"tag":tag, **cobertura, "parejas":len(errores), "sin_pareja":len(claves)-len(errores),
                       "fuera_tolerancia":excesos, "max_error_absoluto":max(errores,default=None)})
     return filas
 
@@ -50,12 +68,28 @@ if __name__=="__main__":
     med=sub.add_parser("medidas")
     med.add_argument("medido")
     med.add_argument("referencia")
+    med.add_argument("--inicio",type=int,help="Primer segundo UTC de la campaña")
+    med.add_argument("--fin",type=int,help="Primer segundo UTC posterior a la campaña")
+    exp=sub.add_parser("partes",help="Agrega dos trimestres naturales con exposición diaria completa")
+    for nombre in ("jornadas","partes","base","piloto"):
+        exp.add_argument(nombre)
     kpi=sub.add_parser("trimestre")
     for nombre in ("averias_base","ciclos_base","averias","ciclos","descartadas","revisadas"):
         kpi.add_argument(nombre,type=int)
     args=vars(p.parse_args())
     modo=args.pop("modo")
-    informe=comparar(**args) if modo=="medidas" else trimestre(**args)
+    try:
+        if modo=="medidas":
+            informe=comparar(**args)
+        elif modo=="partes":
+            base,piloto=recuentos(**args)
+            kpis=trimestre(base["averias"],base["ciclos"],piloto["averias"],piloto["ciclos"],
+                           piloto["descartadas"],piloto["confirmadas"]+piloto["descartadas"])
+            informe={"base":base,"piloto":piloto,"indicadores":kpis}
+        else:
+            informe=trimestre(**args)
+    except (ValueError,OSError) as exc:
+        p.error(str(exc))
     print(json.dumps(informe,indent=2,ensure_ascii=False))
-    if modo=="medidas" and any(not r["parejas"] or r["sin_pareja"] or r["fuera_tolerancia"] for r in informe):
+    if modo=="medidas" and any(not r["parejas"] or r["sin_pareja"] or r.get("ausentes_en_ambos",0) or r["fuera_tolerancia"] for r in informe):
         raise SystemExit(1)
