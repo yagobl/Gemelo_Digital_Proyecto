@@ -13,5 +13,7 @@ jobs:
       - run: docker compose up --build -d --wait
       - name: Comprobar adquisición, alarma, corte y recuperación
         run: python comprobar_despliegue.py
+      - name: Aceptaci�n del entorno piloto con TLS mutuo
+        run: bash despliegue/ensayar_piloto.sh
       - if: always()
         run: docker compose logs && docker compose down
