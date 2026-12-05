@@ -1,0 +1,25 @@
+id,capacidad,componente,implementacion,obligacion,prioridad,metodo,lugar,caso,estado,resultado
+REQ-0001,C1,activo,activo.py,Emitirá 900 muestras rápidas y 180 lentas por cuarto de hora.,Imprescindible,Prueba,laboratorio,cadencias,Verificado en laboratorio,900/180 muestras por tag según periodo
+REQ-0002,C1,activo,activo.py,Mantendrá la posición en el intervalo cerrado de 0 a 15 m.,Imprescindible,Prueba,laboratorio,recorrido,Verificado en laboratorio,Extremos observados de 0 y 15 m
+REQ-0003,C1,pasarela,pasarela.py,Fechará cada lote en UTC sobre una frontera de 900 s.,Imprescindible,Prueba,laboratorio,contrato,Verificado en laboratorio,Cuatro cargas inválidas rechazadas
+REQ-0004,C1,plataforma,archivo.py,Guardará el mensaje original antes de derivar indicadores.,Imprescindible,Prueba,laboratorio,persistencia,Verificado en laboratorio,El crudo coincide y reconstruye el informe
+REQ-0005,C1,plataforma,archivo.py,Aceptará dos transmisiones idénticas con un solo resultado.,Imprescindible,Prueba,laboratorio,reintento,Verificado en laboratorio,Una ventana tras dos envíos
+REQ-0006,C1,plataforma,archivo.py,Rechazará dos contenidos diferentes con la misma fecha.,Imprescindible,Prueba,laboratorio,conflicto,Verificado en laboratorio,Captura contradictoria rechazada
+REQ-0007,C1,calidad,diagnostico.py,Calculará cobertura para cada uno de los cinco canales.,Imprescindible,Prueba,laboratorio,cadencias,Verificado en laboratorio,Cinco coberturas iguales a uno en modo normal
+REQ-0008,C1,calidad,diagnostico.py,Excluirá valores fuera de rango o con indicador Q malo.,Imprescindible,Prueba,laboratorio,calidad,Verificado en laboratorio,898/900 lecturas válidas tras dos defectos
+REQ-0009,C1,calidad,diagnostico.py,"Suspenderá el diagnóstico si alguna cobertura es inferior a 0,95.",Imprescindible,Prueba,laboratorio,corte,Verificado en laboratorio,Corte total y parcial inhiben escenarios
+REQ-0010,C1,servicio,archivo.py,Advertirá cuando falten dos periodos de publicación de la pasarela.,Imprescindible,Prueba,laboratorio,reloj,Verificado en laboratorio,"A 15 s activo, a 16 s sin enlace"
+REQ-0011,C2,diagnóstico,diagnostico.py,Publicará riesgo entre cero y uno por ventana utilizable.,Imprescindible,Prueba,laboratorio,riesgo,Verificado en laboratorio,"Brier 0,0440 y salidas acotadas"
+REQ-0012,C2,diagnóstico,diagnostico.py,Asignará una prioridad y un plazo a cada riesgo válido.,Imprescindible,Prueba,laboratorio,plazos,Verificado en laboratorio,168 h en normal y 4 h en desgaste
+REQ-0013,C2,maqueta,maqueta.gltf,Vinculará cada canal a un nodo identificable del activo.,Imprescindible,Prueba,laboratorio,maqueta,Verificado en laboratorio,Cinco vínculos únicos coinciden con el glTF
+REQ-0014,C3,órdenes,archivo.py,Exigirá credencial de operador para abrir o cerrar una orden.,Imprescindible,Prueba,laboratorio,roles,Verificado en laboratorio,HTTP 403 al abrir orden con rol pasarela
+REQ-0015,C3,órdenes,archivo.py,Conservará un único expediente por ventana.,Imprescindible,Prueba,laboratorio,orden,Verificado en laboratorio,"Una única apertura, corte rechazado"
+REQ-0016,C3,órdenes,archivo.py,Exigirá hallazgo para cerrar y conservará su fecha de cierre.,Imprescindible,Prueba,laboratorio,cierre,Verificado en laboratorio,Cierre con fecha. Repetición rechazada
+REQ-0017,C4,escenarios,diagnostico.py,"Multiplicará solo la vibración por 1,15 en el primer escenario.",Deseable,Prueba,laboratorio,escenarios,Verificado en laboratorio,"Factor 1,15 sin variar los otros tres rasgos"
+REQ-0018,C4,escenarios,diagnostico.py,"Multiplicará solo los ciclos por 1,30 en el segundo escenario.",Deseable,Prueba,laboratorio,escenarios,Verificado en laboratorio,"Factor 1,30 sin variar los otros tres rasgos"
+REQ-0019,C5,puerta,puerta.py,Separará cronológicamente calibración y prueba sin bloques compartidos.,Imprescindible,Prueba,laboratorio,puerta,Verificado en laboratorio,325 pares de ajuste y 139 de prueba
+REQ-0020,C5,puerta,puerta.py,Publicará MAE y RMSE en dB y el error de persistencia.,Imprescindible,Prueba,laboratorio,puerta,Verificado en laboratorio,"MAE 1,8631 dB y RMSE 5,6639 dB"
+REQ-0021,C6,archivo,archivo.py,Restaurará desde copia consistente las ventanas y órdenes.,Imprescindible,Prueba,laboratorio,copia,Verificado en laboratorio,Copia restaurada da el mismo estado
+REQ-0022,C6,despliegue,compose.yaml,Levantará activo y plataforma en dos contenedores.,Imprescindible,Demostración,Linux,compose,Verificado en Linux,Linux reconstruye los dos procesos y recupera tras corte
+REQ-0023,C2,explotación,campo.py,Medirá reducción trimestral del 20 % y falsas alarmas inferiores al 10 %.,Imprescindible,Análisis,operación,campo,Propuesto para aceptación en campo,Pendiente de dos trimestres y partes confirmados
+REQ-0024,C5,instrumentación,campo.py,Contrastará las medidas del edificio con referencia de tolerancia ±5 %.,Imprescindible,Análisis,operación,campo,Propuesto para aceptación en campo,Pendiente de adquisición pareada y referencia

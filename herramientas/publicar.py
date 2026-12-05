@@ -170,7 +170,25 @@ def figura(c,tipo,x,y,w,h):
         grafica(c,x,y,w,h,[("Observado",v),("AR(1)",[None]+[P["intercepto"]+P["pendiente"]*a for a in v[:-1]])],
                 "minuto relativo","dB",(0,105),P["corte"])
     elif tipo=="ov":
-        flujo(c,x,y,w,h,[("Activo y captadores","Cinco canales describen marcha, carga y posición."),("Pasarela","Conserva el orden y solicita un acuse."),("Borde","Guarda el original y comprueba calidad."),("Mantenimiento","Elige la visita, documenta hallazgo y cierra.")])
+        # Dos recorridos: datos hacia el mantenedor y expediente de retorno.
+        pasos=[("Activo simulado","Cinco captadores"),("Pasarela","Lote UTC y acuse"),("Borde","Calidad y riesgo"),
+               ("Archivo de órdenes","Cierre y hallazgo"),("Técnico","Revisión en campo"),("Responsable","Programa la visita")]
+        ancho=w/3-14
+        for i,(nombre,subtitulo) in enumerate(pasos):
+            col=i%3
+            xx=x+col*w/3
+            yy=y+(h*.61 if i<3 else h*.15)
+            c.setFillColor(color(MINT));c.roundRect(xx,yy,ancho,38,4,fill=1,stroke=0)
+            texto(c,xx+7,yy+22,nombre,10,"Helvetica-Bold",VERDE)
+            texto(c,xx+7,yy+8,subtitulo,8,tinta=GRIS)
+            if col<2:
+                cx=xx+ancho+6; cy=yy+19
+                sentido=1 if i<3 else -1
+                c.setStrokeColor(color(VERDE));c.line(cx-6,cy,cx+6,cy)
+                for dy in (-3,3):c.line(cx+5*sentido,cy,cx+sentido,cy+dy)
+        cx=x+w*5/6-7; arriba=y+h*.61; abajo=y+h*.15+39
+        c.line(cx,arriba,cx,abajo)
+        for dx in (-3,3):c.line(cx,abajo,cx+dx,abajo+4)
     elif tipo=="orden":
         flujo(c,x,y,w,h,[("1. Evidencia","Seleccionar una ventana con diagnóstico."),("2. Planificación","Registrar motivo y visita prevista en UTC."),("3. Inspección","Contrastar el estado en la intervención."),("4. Cierre","Incorporar hallazgo y fecha al expediente.")])
     elif tipo=="corte":
@@ -240,6 +258,7 @@ def memoria():
     add("CONOPS","Inventario y contexto del edificio",sec("implantacion",1),sec("conops",7))
     add("CONOPS","Objetivos y coste de una visita",sec("conops",5),sec("implantacion",4))
     add("CONOPS","Madurez y aceptación externa",sec("conops",6),sec("implantacion",2),sec("verificacion",3))
+    add("CONOPS","Servicios y criterio de aceptación",sec("implantacion",0))
     req=leer("requisitos")[0][1]
     filas=[a for a in req if a.startswith("|")]
     for i in range(3):
@@ -251,11 +270,20 @@ def memoria():
         ("Ejecución, acuses y recuperación","datos",[]),("Contratos internos y externos",None,sec("contratos_operativos",2)),
         ("Trazabilidad y dimensionado",None,sec("laboratorio",2)),("Modos de fallo y recuperación","corte",[]) ]):
         add("Diseño",title,sec("diseno",i),more,fig=fig,pie="Esquema de diseño del laboratorio ASC-01. Fuente: implementación versionada.")
+    add("Diseño","Configuración hardware y software",sec("inventario",0))
+    add("Diseño","Decisiones y trazabilidad inversa",sec("asignacion",0))
+    add("Diseño","Modos de fallo y respuesta",sec("fallos",0))
     add("IF-01 · Pasarela","Estructura de la captura",sec("interfaces",0))
     add("IF-01 · Pasarela","Alta y reloj de adquisición",sec("contratos_operativos",0),fig="viaje",pie="Figura 4. Recorrido de referencia durante un minuto simulado. Fuente: activo.py.")
     add("IF-01 · Pasarela","Catálogo y reglas de calidad",sec("interfaces",1))
     add("IF-01 · Pasarela","Validación del mensaje",sec("contratos_operativos",1),sec("laboratorio",1))
     add("IF-01 · Pasarela","Evidencia de un lote nominal",sec("laboratorio",0),fig="temperatura",pie="Figura 5. Las 180 lecturas térmicas del lote de inicio 900. Fuente: simulador ASC-01.")
+    tags=leer("fichas_tags")
+    for start,fin in [(0,3),(3,5)]:
+        detalle=[]
+        for nombre,lineas in tags[start:fin]:
+            detalle.extend([nombre,*lineas])
+        add("IF-01 · Pasarela","Fichas de tracción" if start==0 else "Fichas de cabina y puerta",detalle)
     add("IF-02 · Mantenimiento","Consulta del estado y suscripción",sec("interfaces",2),fig="panel",pie="Figura 9. Panel servido por HTTP y renderizado en Chromium. Captura completa en evidencia/panel_operativo.png.")
     add("IF-02 · Mantenimiento","Contrato de escritura",sec("interfaces",3),fig="orden",pie="La fecha prevista se expresa en el reloj UTC lógico del activo.")
     add("IF-02 · Mantenimiento","Transiciones de la orden",sec("contratos_operativos",3),sec("contratos_operativos",5))
@@ -274,12 +302,14 @@ def memoria():
     add("Modelos","MOD-003 · Predicción de puerta",sec("modelos",2))
     add("Operación","Arranque, parada y acceso",sec("operacion",0),sec("operacion",1))
     add("Operación","Recuperación y diagnóstico",sec("operacion",2),sec("operacion",4))
+    add("Operación","Perfil piloto y acceso cifrado",sec("piloto",0))
     add("Verificación","Configuración y aceptación",sec("verificacion",0),sec("implantacion",0))
     matriz=sec("verificacion",1)
     for i in range(2):
         add("Verificación",f"Resultados de requisitos {i*12+1:02d} a {i*12+12:02d}",matriz[:2]+matriz[2+i*12:2+(i+1)*12],[matriz[-1]])
     add("Verificación","Aceptación física y trimestral",sec("verificacion",2),sec("modelos",4))
     add("Sostenimiento","Responsables y periodicidades",sec("operacion",3))
+    add("Sostenimiento","Bajas, incidencias y cambios",sec("piloto",1))
     add("Referencias","Bibliografía y reproducción",[
         "Búa, Y. (2026). Borrador de un Gemelo Digital: Ascensor. Unidad I, sesión 01. Documento de necesidades del proyecto.",
         "Universidad Intercontinental de la Empresa. Guía para la construcción de un gemelo digital. Capítulos 4 y 7 y anexos 10.1 a 10.4.",
@@ -319,6 +349,9 @@ def memoria():
         texto(c,W-80,27,f"{i+3} / {len(pages)+2}",9,tinta=GRIS)
         c.showPage()
     c.save()
+    from expediente import fichas, separar
+    fichas()
+    separar(pages)
 
 
 if __name__=="__main__":

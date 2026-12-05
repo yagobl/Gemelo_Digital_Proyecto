@@ -3,7 +3,7 @@
 
 ASC-01 ayuda al responsable de mantenimiento a decidir cada 15 minutos si adelanta una visita. El simulador produce vibración, corriente, temperatura, posición y ciclos. La plataforma conserva la captura original, comprueba su calidad y calcula la prioridad de revisión. El operador puede comparar escenarios, programar la visita y cerrar el expediente con el hallazgo.
 
-**[Abrir la memoria técnica ilustrada (PDF, 48 páginas)](entrega/Memoria_tecnica_ASC01.pdf)** · [Matriz de requisitos y resultados](docs/verificacion.md) · [Cuaderno de experimentos reproducibles](docs/laboratorio.md)
+**[Índice de entregables del capítulo 7 y evidencias por criterio](entrega/README.md)** · **[Abrir la memoria técnica ilustrada (PDF, 56 páginas)](entrega/Memoria_tecnica_ASC01.pdf)** · [Matriz de requisitos y resultados](docs/verificacion.md) · [Cuaderno de experimentos reproducibles](docs/laboratorio.md)
 
 ## Puesta en marcha
 Desde la raíz del repositorio, con Docker y Compose v2:
@@ -48,6 +48,6 @@ python diagnostico.py
 python puerta.py
 python ensayos.py
 ```
-Con el despliegue completo en marcha, `python comprobar_despliegue.py` comprueba normalidad, alarma, corte y recuperación usando la API. Con Chrome o Chromium instalado, `python herramientas/probar_panel.py` ensaya la interfaz en una base temporal independiente. Para generar la memoria, instalar ReportLab en un entorno editorial y ejecutar `python herramientas/publicar.py`.
+Con el despliegue completo en marcha, `python comprobar_despliegue.py` comprueba normalidad, alarma, corte y recuperación usando la API. Con Chrome o Chromium instalado, `python herramientas/probar_panel.py` ensaya la interfaz en una base temporal independiente. Para generar la memoria, instalar ReportLab y pypdf en un entorno editorial y ejecutar `python herramientas/publicar.py`.
 
 ![Panel del ascensor renderizado en Chromium](evidencia/panel_operativo.png)
