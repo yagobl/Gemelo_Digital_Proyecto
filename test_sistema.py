@@ -29,10 +29,17 @@ class Laboratorio(unittest.TestCase):
     def test_recorrido(self):
         p = [d["cabina.posicion"][0] for _,d in self.lote["muestras"] if "cabina.posicion" in d]
         self.assertEqual((min(p),max(p)), (0,15))
+        # Puntos calculados a 0, 5, 10, 15 y 20 s en un viaje de 15 m.
+        ascenso = [0,2.1966991411,7.5,12.8033008589,15] + [15]*7
+        referencia = []
+        for viaje in range(15,30):
+            referencia.extend([15-v if viaje%2 else v for v in ascenso])
+        self.assertEqual(len(p),len(referencia))
+        self.assertLessEqual(max(abs(v-r) for v,r in zip(p,referencia)),0.0005)
 
     def test_contrato(self):
         for dato in [dict(self.lote,inicio=1),dict(self.lote,activo="ASC-02"),
-                     dict(self.lote,muestras=[[0,{}],[0,{}]]),dict(self.lote,muestras=[[0,{"motor.corriente":[float("nan"),1]}]])]:
+                     dict(self.lote,muestras=[[0,{}],[0,{}]]),dict(self.lote,muestras=[[0,{"motor.corriente":[float("nan"),0,0]}]])]:
             with self.assertRaises(ValueError):
                 validar(dato)
 
@@ -75,6 +82,12 @@ class Laboratorio(unittest.TestCase):
         self.lote["muestras"][0][1]["motor.corriente"][2]=99
         with self.assertRaises(ValueError):
             validar(self.lote)
+
+    def test_reinicio_contador(self):
+        self.lote["muestras"][20][1]["puerta.ciclos"] = [0,0,0]
+        resumen = resumir(self.lote)
+        self.assertEqual(resumen["estado"], "contador reiniciado")
+        self.assertFalse(resumen["escenarios"])
 
     def test_corte(self):
         self.assertFalse(resumir(generar(900,"corte"))["escenarios"])
