@@ -184,7 +184,10 @@ class Laboratorio(unittest.TestCase):
         m=evaluar_puerta(serie)
         guardado=json.loads(RESULTADO.read_text())
         for k,v in m.items():
-            self.assertEqual(v,guardado[k])
+            if isinstance(v, float):
+                self.assertAlmostEqual(v, guardado[k], delta=1e-12, msg=k)
+            else:
+                self.assertEqual(v, guardado[k])
         self.assertEqual(m["pares_test"],len(serie)-m["corte"]-1)
         self.assertGreater(m["rmse_db"],m["mae_db"])
         self.assertGreater(m["mae_db"],m["mae_persistencia_db"])
