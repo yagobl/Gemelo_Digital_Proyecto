@@ -25,3 +25,5 @@ La tabla permite localizar cada entrega técnica de la tabla 7.1 de la guía UIE
 Para REQ-0023 se necesitan recuentos de averías, ciclos y alertas investigadas en dos periodos comparables. Para REQ-0024 se necesitan mediciones simultáneas del instrumento y una referencia independiente. El [comparador de campo](../campo.py) y el [protocolo de aceptación](../docs/verificacion.md) permiten incorporar los datos sin recalificar una simulación como medida física.
 
 Para la campaña, utilizar las [plantillas de recogida y los comandos de comprobación](../plantillas/README.md). El contraste externo del CONOPS dispone de un acta para registrar tareas observadas y cambios acordados.
+
+[Contraste con ascensores reales](../evidencia/comparacion_publica/README.md). Incluye seis meses de registros públicos de la MTA y resultados instrumentales publicados para tres edificios de Columbia. Se documentan por separado de la aceptación del piloto.
