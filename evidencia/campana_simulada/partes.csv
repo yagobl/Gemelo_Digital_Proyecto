@@ -1,0 +1,17 @@
+id,fecha,tipo
+AVE-2025-01-08,2025-01-08,averia_imprevista
+AVE-2025-01-20,2025-01-20,averia_imprevista
+AVE-2025-02-09,2025-02-09,averia_imprevista
+AVE-2025-02-24,2025-02-24,averia_imprevista
+AVE-2025-03-04,2025-03-04,averia_imprevista
+AVE-2025-03-24,2025-03-24,averia_imprevista
+AVE-2025-04-03,2025-04-03,averia_imprevista
+AVE-2025-04-07,2025-04-07,averia_imprevista
+ALT-2025-04-22,2025-04-22,alerta_descartada
+ALT-2025-04-30,2025-04-30,alerta_descartada
+AVE-2025-05-03,2025-05-03,averia_imprevista
+ALT-2025-05-15,2025-05-15,alerta_descartada
+ALT-2025-05-17,2025-05-17,alerta_confirmada
+ALT-2025-06-01,2025-06-01,alerta_descartada
+ALT-2025-06-14,2025-06-14,alerta_confirmada
+ALT-2025-06-27,2025-06-27,alerta_descartada

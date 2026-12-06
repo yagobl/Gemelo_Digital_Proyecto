@@ -1,0 +1,80 @@
+{
+  "origen": "simulación",
+  "base": {
+    "desde": "2025-01-01",
+    "hasta_exclusivo": "2025-04-01",
+    "ciclos": 55577,
+    "averias": 6,
+    "descartadas": 0,
+    "confirmadas": 0,
+    "pendientes": 0
+  },
+  "piloto": {
+    "desde": "2025-04-01",
+    "hasta_exclusivo": "2025-07-01",
+    "ciclos": 57122,
+    "averias": 3,
+    "descartadas": 5,
+    "confirmadas": 2,
+    "pendientes": 0
+  },
+  "indicadores": {
+    "reduccion": 0.5135236861454431,
+    "fraccion_falsas": 0.7142857142857143,
+    "objetivos": false
+  },
+  "matriz_24h": {
+    "VP": 5,
+    "FP": 19,
+    "VN": 151,
+    "FN": 6
+  },
+  "brier": 0.1512637435450048,
+  "instrumentos": [
+    {
+      "tag": "motor.vibracion",
+      "esperadas": 900,
+      "ausentes_en_ambos": 0,
+      "parejas": 900,
+      "sin_pareja": 0,
+      "fuera_tolerancia": 0,
+      "max_error_absoluto": 0.07489370000000006
+    },
+    {
+      "tag": "motor.corriente",
+      "esperadas": 900,
+      "ausentes_en_ambos": 0,
+      "parejas": 900,
+      "sin_pareja": 0,
+      "fuera_tolerancia": 30,
+      "max_error_absoluto": 1.3585194100000013
+    },
+    {
+      "tag": "motor.temperatura",
+      "esperadas": 180,
+      "ausentes_en_ambos": 0,
+      "parejas": 180,
+      "sin_pareja": 0,
+      "fuera_tolerancia": 0,
+      "max_error_absoluto": 1.273289830000003
+    },
+    {
+      "tag": "cabina.posicion",
+      "esperadas": 180,
+      "ausentes_en_ambos": 0,
+      "parejas": 180,
+      "sin_pareja": 0,
+      "fuera_tolerancia": 0,
+      "max_error_absoluto": 0.44424388000000015
+    },
+    {
+      "tag": "puerta.ciclos",
+      "esperadas": 180,
+      "ausentes_en_ambos": 0,
+      "parejas": 180,
+      "sin_pareja": 0,
+      "fuera_tolerancia": 0,
+      "max_error_absoluto": 0.0
+    }
+  ]
+}
