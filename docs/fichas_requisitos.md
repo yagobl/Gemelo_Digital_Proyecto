@@ -253,7 +253,7 @@ El estado corresponde al ámbito indicado en cada ficha. La matriz cita el resul
 - Método y lugar: Análisis, operación.
 - Caso: [campo](../campo.py).
 - Estado: Propuesto para aceptación en campo.
-- Resultado: Pendiente de dos trimestres y partes confirmados.
+- Resultado: Simulación: reducción 51,4 %, falsas 5/7. Campo pendiente.
 
 ## REQ-0024
 
@@ -264,4 +264,4 @@ El estado corresponde al ámbito indicado en cada ficha. La matriz cita el resul
 - Método y lugar: Análisis, operación.
 - Caso: [campo](../campo.py).
 - Estado: Propuesto para aceptación en campo.
-- Resultado: Pendiente de adquisición pareada y referencia.
+- Resultado: Patrón virtual: 30/2340 pares fuera del 5 %. Campo pendiente.

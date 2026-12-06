@@ -308,6 +308,7 @@ def memoria():
     for i in range(2):
         add("Verificación",f"Resultados de requisitos {i*12+1:02d} a {i*12+12:02d}",matriz[:2]+matriz[2+i*12:2+(i+1)*12],[matriz[-1]])
     add("Verificación","Aceptación física y trimestral",sec("verificacion",2),sec("modelos",4))
+    add("Verificación","Resultados y decisión de mantenimiento",sec("verificacion",4))
     add("Sostenimiento","Responsables y periodicidades",sec("operacion",3))
     add("Sostenimiento","Bajas, incidencias y cambios",sec("piloto",1))
     add("Referencias","Bibliografía y reproducción",[
