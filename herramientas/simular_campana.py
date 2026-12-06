@@ -42,6 +42,16 @@ def instrumentos(destino, lote):
                     lote["inicio"], lote["inicio"] + 900)
 
 
+def observar(lote, desgaste, carga, ambiente):
+    for _, canales in lote["muestras"]:
+        canales["motor.vibracion"][0] *= 1 + desgaste + carga
+        canales["motor.corriente"][0] *= 1 + 0.15 * desgaste
+        if "motor.temperatura" in canales:
+            canales["motor.temperatura"][0] += 14 * desgaste + ambiente
+    validar(lote)
+    return resumir(lote)["escenarios"]["base"]
+
+
 def ejecutar(destino):
     destino.mkdir(parents=True, exist_ok=True)
     rng = random.Random(20250630)
@@ -57,13 +67,7 @@ def ejecutar(destino):
             contraste = instrumentos(destino, lote)
         carga = rng.uniform(-0.35, 0.35)
         ambiente = rng.uniform(-5, 5)
-        for _, canales in lote["muestras"]:
-            canales["motor.vibracion"][0] *= 1 + desgaste + carga
-            canales["motor.corriente"][0] *= 1 + 0.15 * desgaste
-            if "motor.temperatura" in canales:
-                canales["motor.temperatura"][0] += 14 * desgaste + ambiente
-        validar(lote)
-        diagnostico = resumir(lote)["escenarios"]["base"]
+        diagnostico = observar(lote, desgaste, carga, ambiente)
         urgente = diagnostico["horas"] == 4
         # La ley de avería ignora el clasificador. Sorteo anterior a la intervención.
         fallo_latente = rng.random() < min(0.95, 0.005 + 0.35 * desgaste ** 3)

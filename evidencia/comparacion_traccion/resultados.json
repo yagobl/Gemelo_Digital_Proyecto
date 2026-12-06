@@ -1,0 +1,66 @@
+{
+  "ajuste": {
+    "operativo": {
+      "umbral": 0.75,
+      "vp": 11,
+      "fp": 34,
+      "fn": 21,
+      "vn": 299,
+      "fraccion_falsas": 0.7555555555555555,
+      "sensibilidad": 0.34375,
+      "preaviso_mediano_h": 10.27
+    },
+    "riesgo_ajustado": {
+      "umbral": 0.6,
+      "vp": 16,
+      "fp": 48,
+      "fn": 16,
+      "vn": 285,
+      "fraccion_falsas": 0.75,
+      "sensibilidad": 0.5,
+      "preaviso_mediano_h": 10.975138888888889
+    },
+    "vibracion": {
+      "umbral": 4.8,
+      "vp": 9,
+      "fp": 26,
+      "fn": 23,
+      "vn": 307,
+      "fraccion_falsas": 0.7428571428571429,
+      "sensibilidad": 0.28125,
+      "preaviso_mediano_h": 11.680277777777778
+    }
+  },
+  "prueba": {
+    "operativo": {
+      "umbral": 0.75,
+      "vp": 10,
+      "fp": 17,
+      "fn": 19,
+      "vn": 320,
+      "fraccion_falsas": 0.6296296296296297,
+      "sensibilidad": 0.3448275862068966,
+      "preaviso_mediano_h": 19.9825
+    },
+    "riesgo_ajustado": {
+      "umbral": 0.6,
+      "vp": 16,
+      "fp": 29,
+      "fn": 13,
+      "vn": 308,
+      "fraccion_falsas": 0.6444444444444445,
+      "sensibilidad": 0.5517241379310345,
+      "preaviso_mediano_h": 15.665
+    },
+    "vibracion": {
+      "umbral": 4.8,
+      "vp": 6,
+      "fp": 13,
+      "fn": 23,
+      "vn": 324,
+      "fraccion_falsas": 0.6842105263157895,
+      "sensibilidad": 0.20689655172413793,
+      "preaviso_mediano_h": 16.382916666666667
+    }
+  }
+}
