@@ -31,6 +31,9 @@ Con Python 3.12 también se puede arrancar sin contenedores: ejecutar `python se
 La campaña de puerta procede de Axenie y Bortoli. El modelo de tracción usa fallos simulados. Verificar el ±5 % instrumental y los objetivos trimestrales del edificio requiere medidas pareadas y partes reales de mantenimiento. [Procedencia de la campaña](evidencia/README.md) · [Protocolo de campo](docs/implantacion.md).
 
 ## Documentación de ingeniería
+
+La [campaña simulada de operación](evidencia/campana_simulada/README.md) incluye 181 jornadas, las decisiones del diagnóstico y una prueba de deriva instrumental. En el trimestre piloto se descartaron cinco de siete alertas urgentes.
+
 |Entregable|Contenido|
 |---|---|
 |[CONOPS](docs/conops.md) y [aceptación del piloto](docs/implantacion.md)|Usuarios, vista operacional, capacidades, madurez, objetivos y contraste externo|

@@ -27,3 +27,5 @@ Para REQ-0023 se necesitan recuentos de averías, ciclos y alertas investigadas 
 Para la campaña, utilizar las [plantillas de recogida y los comandos de comprobación](../plantillas/README.md). El contraste externo del CONOPS dispone de un acta para registrar tareas observadas y cambios acordados.
 
 [Contraste con ascensores reales](../evidencia/comparacion_publica/README.md). Incluye seis meses de registros públicos de la MTA y resultados instrumentales publicados para tres edificios de Columbia. Se documentan por separado de la aceptación del piloto.
+
+La [campaña simulada de dos trimestres](../evidencia/campana_simulada/README.md) ejercita REQ-0023 y REQ-0024 con partes, exposición diaria y mediciones pareadas descargables. El clasificador anticipó 5 de 11 fallos potenciales y el comparador detectó los 30 segundos de deriva inyectados.
