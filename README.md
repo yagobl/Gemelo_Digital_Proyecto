@@ -3,7 +3,7 @@
 
 ASC-01 ayuda al responsable de mantenimiento a decidir cada 15 minutos si adelanta una visita. El simulador produce vibración, corriente, temperatura, posición y ciclos. La plataforma conserva la captura original, comprueba su calidad y calcula la prioridad de revisión. El operador puede comparar escenarios, programar la visita y cerrar el expediente con el hallazgo.
 
-**[Índice de entregables del capítulo 7 y evidencias por criterio](entrega/README.md)** · **[Abrir la memoria técnica ilustrada (PDF, 56 páginas)](entrega/Memoria_tecnica_ASC01.pdf)** · [Matriz de requisitos y resultados](docs/verificacion.md) · [Cuaderno de experimentos reproducibles](docs/laboratorio.md)
+**[Índice de entregables del capítulo 7 y evidencias por criterio](entrega/README.md)** · **[Abrir la memoria técnica ilustrada (PDF, 57 páginas)](entrega/Memoria_tecnica_ASC01.pdf)** · [Matriz de requisitos y resultados](docs/verificacion.md) · [Cuaderno de experimentos reproducibles](docs/laboratorio.md)
 
 ## Puesta en marcha
 Desde la raíz del repositorio, con Docker y Compose v2:
@@ -32,7 +32,7 @@ La campaña de puerta procede de Axenie y Bortoli. El modelo de tracción usa fa
 
 ## Documentación de ingeniería
 
-La [campaña simulada de operación](evidencia/campana_simulada/README.md) incluye 181 jornadas, las decisiones del diagnóstico y una prueba de deriva instrumental. En el trimestre piloto se descartaron cinco de siete alertas urgentes.
+La [campaña simulada de operación](evidencia/campana_simulada/README.md) incluye 181 jornadas, las decisiones del diagnóstico y una prueba de deriva instrumental. En el trimestre piloto se descartaron cinco de siete alertas urgentes. La [comparación independiente de tracción](evidencia/comparacion_traccion/README.md) evalúa tres reglas en un segundo año simulado.
 
 |Entregable|Contenido|
 |---|---|
